@@ -11,6 +11,8 @@ class CategoryPredictResponse(BaseModel):
     predicted_category: str
     confidence: float
     model_version: str
+    prediction_source: str = "tfidf_logreg"
+    top_candidates: List[Dict[str, object]] = []
 
 
 class CorrectionCreate(BaseModel):

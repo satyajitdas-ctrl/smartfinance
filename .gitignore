@@ -24,7 +24,11 @@ venv/
 ENV/
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
 *.db
+*.db-wal
+*.db-shm
 
 # Node / Frontend
 node_modules/

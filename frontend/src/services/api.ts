@@ -232,6 +232,8 @@ export interface CategoryPrediction {
   predicted_category: string;
   confidence: number;
   model_version: string;
+  prediction_source?: string;
+  top_candidates?: Array<{ category: string; confidence: number }>;
 }
 
 export const predictCategory = async (description: string): Promise<CategoryPrediction> => {

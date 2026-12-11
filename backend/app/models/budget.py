@@ -1,5 +1,15 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Float,
+    DateTime,
+    ForeignKey,
+    UniqueConstraint,
+    CheckConstraint,
+    Index,
+)
 from sqlalchemy.orm import relationship
 from app.core.database import Base
 
@@ -17,6 +27,9 @@ class Budget(Base):
 
     __table_args__ = (
         UniqueConstraint("user_id", "category", "month", "year", name="uq_user_category_month_year"),
+        CheckConstraint("monthly_limit > 0", name="ck_budget_positive_limit"),
+        CheckConstraint("month >= 1 AND month <= 12", name="ck_budget_valid_month"),
+        Index("ix_budget_user_period", "user_id", "year", "month"),
     )
 
     user = relationship("User", back_populates="budgets")

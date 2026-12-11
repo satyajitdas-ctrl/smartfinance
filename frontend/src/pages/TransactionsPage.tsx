@@ -30,6 +30,9 @@ import {
 } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useDebounce } from '../hooks/useDebounce';
+import { useKeyboardShortcut } from '../hooks/useKeyboardShortcut';
+import { formatINR, getApiErrorMessage } from '../utils/formatters';
 
 export const TransactionsPage: React.FC = () => {
   const toast = useToast();
@@ -93,31 +96,27 @@ export const TransactionsPage: React.FC = () => {
     }
   }, [searchParams, setSearchParams]);
 
-  // Jakob's Law: Press '/' anywhere outside form fields to focus transaction search
-  useEffect(() => {
-    const onSlashFocus = (e: KeyboardEvent) => {
-      if (e.key !== '/' || isCreateOpen || editingTx) return;
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  // Jakob's Law: Press '/' outside form fields to focus transaction search, 'Escape' to close modals
+  useKeyboardShortcut(
+    '/',
+    (e) => {
       e.preventDefault();
       searchInputRef.current?.focus();
-    };
-    window.addEventListener('keydown', onSlashFocus);
-    return () => window.removeEventListener('keydown', onSlashFocus);
-  }, [isCreateOpen, editingTx]);
+    },
+    { enabled: !isCreateOpen && !editingTx, ignoreInputs: true }
+  );
 
-  // Close Create/Edit modal on Escape
-  useEffect(() => {
-    if (!isCreateOpen && !editingTx) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !submitting) {
-        setIsCreateOpen(false);
-        setEditingTx(null);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isCreateOpen, editingTx, submitting]);
+  useKeyboardShortcut(
+    'Escape',
+    () => {
+      setIsCreateOpen(false);
+      setEditingTx(null);
+    },
+    { enabled: (isCreateOpen || Boolean(editingTx)) && !submitting }
+  );
+
+  const debouncedSearch = useDebounce(searchTerm, 250);
+  const debouncedDesc = useDebounce(formDesc, 320);
 
   // Fetch ML Model Info on Mount
   useEffect(() => {
@@ -131,47 +130,49 @@ export const TransactionsPage: React.FC = () => {
     try {
       setLoading(true);
       const data = await getTransactions({
-        search: searchTerm || undefined,
+        search: debouncedSearch || undefined,
         category: selectedCategory !== 'All' ? selectedCategory : undefined,
         transaction_type: selectedType !== 'all' ? selectedType : undefined,
       });
       setTransactions(data);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to fetch transactions:', err);
     } finally {
       setLoading(false);
     }
-  }, [searchTerm, selectedCategory, selectedType]);
+  }, [debouncedSearch, selectedCategory, selectedType]);
 
   useEffect(() => {
-    const debounce = setTimeout(() => {
-      fetchTxList();
-    }, 250);
-    return () => clearTimeout(debounce);
+    fetchTxList();
   }, [fetchTxList]);
 
-  // ML Category Prediction Debounced
+  // ML Category Prediction via custom debounced description
   useEffect(() => {
-    if (formType !== 'expense' || !formDesc.trim() || formDesc.trim().length < 3) {
+    if (formType !== 'expense' || !debouncedDesc.trim() || debouncedDesc.trim().length < 3) {
       setMlPrediction(null);
       return;
     }
 
-    const timer = setTimeout(async () => {
+    let cancelled = false;
+    (async () => {
       try {
         setPredicting(true);
-        const res = await predictCategory(formDesc.trim());
-        setMlPrediction(res);
-        setFormCategory(res.predicted_category);
+        const res = await predictCategory(debouncedDesc.trim());
+        if (!cancelled) {
+          setMlPrediction(res);
+          setFormCategory(res.predicted_category);
+        }
       } catch (err) {
         console.error('Failed to predict category:', err);
       } finally {
-        setPredicting(false);
+        if (!cancelled) setPredicting(false);
       }
-    }, 350);
+    })();
 
-    return () => clearTimeout(timer);
-  }, [formDesc, formType]);
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedDesc, formType]);
 
   const handleCategoryChange = async (newCategory: string) => {
     setFormCategory(newCategory);
@@ -211,8 +212,8 @@ export const TransactionsPage: React.FC = () => {
       resetForm();
       toast.success('Transaction saved to ledger');
       await fetchTxList();
-    } catch (err: any) {
-      setActionError(err.response?.data?.detail || 'Failed to create transaction');
+    } catch (err) {
+      setActionError(getApiErrorMessage(err, 'Failed to create transaction'));
     } finally {
       setSubmitting(false);
     }
@@ -237,8 +238,8 @@ export const TransactionsPage: React.FC = () => {
       resetForm();
       toast.success('Transaction updated');
       await fetchTxList();
-    } catch (err: any) {
-      setActionError(err.response?.data?.detail || 'Failed to update transaction');
+    } catch (err) {
+      setActionError(getApiErrorMessage(err, 'Failed to update transaction'));
     } finally {
       setSubmitting(false);
     }
@@ -253,8 +254,8 @@ export const TransactionsPage: React.FC = () => {
       setTransactions((prev) => prev.filter((t) => t.id !== deleteTargetId));
       setDeleteTargetId(null);
       toast.success('Transaction deleted');
-    } catch (err: any) {
-      toast.error(err.response?.data?.detail || 'Failed to delete transaction');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Failed to delete transaction'));
     } finally {
       setDeleting(false);
     }
@@ -267,8 +268,8 @@ export const TransactionsPage: React.FC = () => {
       const seeded = await seedTransactions();
       setTransactions(seeded);
       toast.success('Sample transactions populated!');
-    } catch (err: any) {
-      toast.error(err.response?.data?.detail || 'Failed to seed data');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Failed to seed data'));
     } finally {
       setLoading(false);
     }
@@ -498,7 +499,7 @@ export const TransactionsPage: React.FC = () => {
                           : 'text-slate-900 dark:text-slate-100'
                       }`}
                     >
-                      {tx.transaction_type === 'income' ? '+' : '-'}₹{tx.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      {tx.transaction_type === 'income' ? '+' : '-'}{formatINR(tx.amount)}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-1">
@@ -611,8 +612,9 @@ export const TransactionsPage: React.FC = () => {
                     <div className="flex items-center gap-1.5">
                       <Sparkles className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
                       <span>
-                        AI Suggested: <strong className="text-slate-900 dark:text-white">{mlPrediction.predicted_category}</strong>{' '}
-                        ({Math.round(mlPrediction.confidence * 100)}% confidence)
+                        {mlPrediction.prediction_source === 'active_learning_memory' ? 'Personalized Memory' : 'AI Suggested'}:{' '}
+                        <strong className="text-slate-900 dark:text-white">{mlPrediction.predicted_category}</strong>{' '}
+                        ({Math.round(mlPrediction.confidence * 100)}%)
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">v{mlPrediction.model_version}</span>

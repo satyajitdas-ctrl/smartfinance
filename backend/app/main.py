@@ -1,8 +1,11 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from app.core.config import settings
 from app.core.database import engine, Base, SessionLocal
+from app.core.exceptions import register_exception_handlers
+from app.core.middleware import RequestContextMiddleware
 from app.core.init_db import seed_initial_data
 import app.models  # Ensures all model tables are registered with Base metadata
 from app.api.v1.router import api_router
@@ -32,7 +35,9 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS configuration for frontend communication
+# Middleware pipeline: Compression, Observability & CORS
+app.add_middleware(GZipMiddleware, minimum_size=500)
+app.add_middleware(RequestContextMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -40,7 +45,11 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-ID", "X-Process-Time-Ms"],
 )
+
+# Register unified domain exception handlers
+register_exception_handlers(app)
 
 # Mount API routers
 app.include_router(api_router, prefix=settings.API_V1_STR)

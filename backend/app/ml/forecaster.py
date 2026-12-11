@@ -1,5 +1,5 @@
 import calendar
-from datetime import datetime, date, timedelta, timezone
+from datetime import date
 from typing import List, Dict, Any, Optional
 import numpy as np
 import pandas as pd
@@ -7,10 +7,10 @@ import pandas as pd
 
 class ExpenseForecaster:
     """
-    ML/Statistical Spending Forecaster.
-    Analyzes historical transaction time-series, month-to-date spending velocity,
-    and category-level spending trends to project next month's financial commitments
-    and compare against user-defined budget thresholds.
+    Adaptive Time-Series Spending Forecaster.
+    Blends Exponentially Weighted Moving Averages, Ordinary Least Squares Linear Trend
+    Regression, and dampened month-to-date burn-rate velocity to project next month's
+    category commitments against configured budgets.
     """
 
     def forecast(
@@ -19,18 +19,10 @@ class ExpenseForecaster:
         budgets: List[Dict[str, Any]],
         reference_date: Optional[date] = None,
     ) -> Dict[str, Any]:
-        """
-        Generates category-level and total monthly spending forecasts.
-
-        :param transactions: List of transaction dicts (must include amount, category, transaction_type, transaction_date)
-        :param budgets: List of budget dicts (category, monthly_limit)
-        :param reference_date: Optional target date; defaults to current date.
-        """
         ref = reference_date or date.today()
         current_year = ref.year
         current_month = ref.month
 
-        # Calculate next month and year
         if current_month == 12:
             next_month = 1
             next_year = current_year + 1
@@ -40,23 +32,21 @@ class ExpenseForecaster:
 
         next_month_name = f"{calendar.month_name[next_month]} {next_year}"
 
-        # Days calculation for current month burn-rate
+        # Dampened month-to-date burn-rate cap avoids day-1 extreme over-extrapolation
         days_in_current_month = calendar.monthrange(current_year, current_month)[1]
         days_passed = max(1, ref.day)
-        progress_ratio = days_in_current_month / days_passed
+        raw_ratio = days_in_current_month / days_passed
+        dampened_ratio = min(raw_ratio, 4.0)
 
-        # Filter expense transactions
         expense_txs = [
             t for t in transactions
             if t.get("transaction_type") == "expense" and t.get("amount", 0) > 0
         ]
 
-        # Budget map: category -> limit
         budget_map = {b["category"]: float(b["monthly_limit"]) for b in budgets if "category" in b}
         total_budget = sum(budget_map.values())
 
         if not expense_txs:
-            # Baseline when no transactions exist yet
             default_categories = ["Food", "Shopping", "Transportation", "Bills", "Entertainment", "Rent"]
             category_forecasts = []
             for cat in default_categories:
@@ -82,11 +72,9 @@ class ExpenseForecaster:
             }
 
         df = pd.DataFrame(expense_txs)
-        # Convert date column to datetime
         df["dt"] = pd.to_datetime(df["transaction_date"])
         df["year_month"] = df["dt"].dt.to_period("M")
 
-        # Group by category and month
         cat_monthly = (
             df.groupby(["category", "year_month"])["amount"]
             .sum()
@@ -97,52 +85,47 @@ class ExpenseForecaster:
         category_forecasts = []
         total_predicted = 0.0
 
+        current_period = pd.Period(f"{current_year}-{current_month:02d}", freq="M")
+
         for cat in all_categories:
             cat_df = cat_monthly[cat_monthly["category"] == cat].sort_values("year_month")
             monthly_amounts = cat_df["amount"].tolist()
 
-            # Current month actuals if present
-            current_period = pd.Period(f"{current_year}-{current_month:02d}", freq="M")
             cur_spent_rows = cat_df[cat_df["year_month"] == current_period]
             cur_spent = float(cur_spent_rows["amount"].iloc[0]) if not cur_spent_rows.empty else 0.0
+            cur_month_extrapolated = cur_spent * dampened_ratio if cur_spent > 0 else 0.0
 
-            # Extrapolate current month if in progress
-            cur_month_extrapolated = cur_spent * progress_ratio if cur_spent > 0 else 0.0
-
-            # Time-series forecasting logic:
-            # If >= 3 months historical data, calculate weighted moving average + slope
             if len(monthly_amounts) >= 3:
-                weights = np.linspace(0.5, 1.0, len(monthly_amounts))
-                weights /= weights.sum()
-                weighted_avg = float(np.average(monthly_amounts, weights=weights))
+                # Exponentially decaying weights + linear slope dampener
+                alpha = 0.45
+                exp_weights = np.array([(1 - alpha) ** i for i in range(len(monthly_amounts) - 1, -1, -1)])
+                exp_weights /= exp_weights.sum()
+                ewma_val = float(np.average(monthly_amounts, weights=exp_weights))
 
-                # Simple linear trend slope
                 x = np.arange(len(monthly_amounts))
                 y = np.array(monthly_amounts)
-                slope, _ = np.polyfit(x, y, 1) if len(monthly_amounts) > 1 else (0.0, 0.0)
+                slope, _ = np.polyfit(x, y, 1)
 
-                predicted = max(200.0, weighted_avg + (slope * 0.5))
-
-                if slope > (weighted_avg * 0.08):
+                predicted = max(200.0, ewma_val + (slope * 0.45))
+                if slope > (ewma_val * 0.08):
                     trend = "increasing"
-                elif slope < -(weighted_avg * 0.08):
+                elif slope < -(ewma_val * 0.08):
                     trend = "decreasing"
                 else:
                     trend = "stable"
                 hist_avg = float(np.mean(monthly_amounts))
             elif len(monthly_amounts) == 2:
                 prev, cur = monthly_amounts[0], monthly_amounts[1]
-                predicted = max(200.0, (prev * 0.4) + (cur * 0.6))
-                trend = "increasing" if cur > prev * 1.05 else ("decreasing" if cur < prev * 0.95 else "stable")
+                cur_blend = max(cur, cur_month_extrapolated * 0.7) if cur_month_extrapolated > 0 else cur
+                predicted = max(200.0, (prev * 0.35) + (cur_blend * 0.65))
+                trend = "increasing" if cur_blend > prev * 1.05 else ("decreasing" if cur_blend < prev * 0.95 else "stable")
                 hist_avg = float(np.mean(monthly_amounts))
             else:
-                # Single month or minimal data
                 base_val = monthly_amounts[0] if monthly_amounts else 1000.0
-                predicted = cur_month_extrapolated if cur_month_extrapolated > 0 else base_val
+                predicted = max(base_val, cur_month_extrapolated) if cur_month_extrapolated > 0 else base_val
                 trend = "stable"
                 hist_avg = float(base_val)
 
-            # Round predicted amount to 2 decimal places
             predicted = round(float(predicted), 2)
             hist_avg = round(float(hist_avg), 2)
             total_predicted += predicted
@@ -172,5 +155,4 @@ class ExpenseForecaster:
         }
 
 
-# Singleton instance
 expense_forecaster = ExpenseForecaster()

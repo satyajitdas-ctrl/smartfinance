@@ -11,6 +11,22 @@ from app.schemas.user import TokenData
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_V1_STR}/auth/login"
 )
+oauth2_scheme_optional = OAuth2PasswordBearer(
+    tokenUrl=f"{settings.API_V1_STR}/auth/login",
+    auto_error=False,
+)
+
+
+def get_optional_user_id(token: Optional[str] = Depends(oauth2_scheme_optional)) -> Optional[int]:
+    """Extracts user ID from Bearer JWT when provided; returns None for unauthenticated requests."""
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        user_id_str = payload.get("sub")
+        return int(user_id_str) if user_id_str else None
+    except (JWTError, ValueError):
+        return None
 
 
 def get_current_user(
