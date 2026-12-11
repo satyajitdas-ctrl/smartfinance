@@ -22,6 +22,8 @@ async def lifespan(app: FastAPI):
     finally:
         db.close()
     print(f"[*] {settings.PROJECT_NAME} initialized database and seeded demo records successfully.")
+    if settings.ENVIRONMENT.lower() == "production" and "replace-with" in settings.SECRET_KEY:
+        print("[!] WARNING: Using default SECRET_KEY in production! Set SECRET_KEY in environment before public deployment.")
     yield
     print(f"[*] {settings.PROJECT_NAME} shutting down cleanly.")
 

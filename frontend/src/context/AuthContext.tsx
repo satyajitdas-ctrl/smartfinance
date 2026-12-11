@@ -77,9 +77,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           logout();
         }
       } else {
-        // Automatic personal sign-in if not explicitly logged out
+        // Automatic personal sign-in if enabled and not explicitly logged out
+        const autoLoginEnabled = import.meta.env.VITE_DISABLE_AUTO_LOGIN !== 'true';
         const hasExplicitLogout = sessionStorage.getItem('finwise_explicit_logout');
-        if (!hasExplicitLogout) {
+        if (autoLoginEnabled && !hasExplicitLogout) {
           try {
             await enterDirectly();
           } catch (autoErr) {
