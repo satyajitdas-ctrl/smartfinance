@@ -36,20 +36,59 @@
 @keyframes fadeInSlide {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px) scale(0.992);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modalIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
   }
 }
 
 .animate-fade-in {
-  animation: fadeInSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modal-in {
+  animation: modalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-backdrop-in {
+  animation: backdropIn 0.22s ease-out forwards;
+}
+
+/* Smooth theme & state transitions across interactive controls and surfaces */
+button,
+a,
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .smooth-interactive {
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, background-color 0.22s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .smooth-interactive:hover {
@@ -66,7 +105,7 @@
     @apply bg-slate-50 dark:bg-[#070a12];
   }
   .surface-30 {
-    @apply bg-white/95 border border-slate-200/90 shadow-sm dark:bg-slate-900/90 dark:border-slate-800/80 dark:shadow-xl;
+    @apply bg-white/95 border border-slate-200/90 shadow-sm dark:bg-slate-900/90 dark:border-slate-800/80 dark:shadow-xl transition-colors duration-300;
   }
   .accent-10-define {
     @apply border-l-4 border-l-brand-600 dark:border-l-brand-500;

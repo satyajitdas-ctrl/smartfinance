@@ -190,7 +190,7 @@ export const BudgetsPage: React.FC = () => {
           {(!data?.budgets || data.budgets.length === 0) && !loading && (
             <button
               onClick={handleSeedDefaults}
-              className="flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 transition-colors dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+              className="hover-chip flex min-h-[40px] items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Seed Standard Budgets</span>
@@ -199,7 +199,7 @@ export const BudgetsPage: React.FC = () => {
 
           <button
             onClick={openCreateModal}
-            className="hover-cta flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500"
+            className="hover-cta flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500"
           >
             <Plus className="h-4 w-4" />
             <span>Set Category Budget</span>
@@ -273,7 +273,7 @@ export const BudgetsPage: React.FC = () => {
           </p>
           <button
             onClick={handleSeedDefaults}
-            className="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-md hover:bg-brand-500 transition-colors"
+            className="hover-cta rounded-full bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white shadow-md hover:bg-brand-500"
           >
             Seed Standard Category Budgets
           </button>
@@ -342,14 +342,14 @@ export const BudgetsPage: React.FC = () => {
                 <div className="mt-4 flex items-center justify-end gap-1 border-t border-slate-100 pt-3 dark:border-slate-800/60">
                   <button
                     onClick={() => openEditModal(b)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors dark:hover:bg-slate-800 dark:hover:text-white"
+                    className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors dark:hover:bg-slate-800 dark:hover:text-white"
                     title="Edit Monthly Limit"
                   >
                     <Edit2 className="h-3.5 w-3.5" />
                   </button>
                   <button
                     onClick={() => setDeleteTargetId(b.id)}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                    className="rounded-full p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
                     title="Delete Budget"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -364,11 +364,11 @@ export const BudgetsPage: React.FC = () => {
       {/* Set / Edit Budget Modal */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/80"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/80 animate-backdrop-in"
           onClick={() => !submitting && setIsModalOpen(false)}
         >
           <div
-            className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-modal-in"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
@@ -424,14 +424,14 @@ export const BudgetsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
+                  className="hover-chip rounded-full px-5 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-brand-600 px-5 py-2 text-xs font-semibold text-white shadow-md hover:bg-brand-500 disabled:opacity-50"
+                  className="hover-cta rounded-full bg-brand-600 px-6 py-2 text-xs font-semibold text-white shadow-md hover:bg-brand-500 disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : editingBudget ? 'Update Limit' : 'Set Budget'}
                 </button>

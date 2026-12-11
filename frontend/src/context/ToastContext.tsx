@@ -85,7 +85,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               <span className="flex-1 leading-relaxed">{toast.message}</span>
               <button
                 onClick={() => dismissToast(toast.id)}
-                className="rounded-lg p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors"
+                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" />

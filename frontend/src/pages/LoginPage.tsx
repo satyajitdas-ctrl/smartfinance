@@ -102,7 +102,7 @@ export const LoginPage: React.FC = () => {
       <button
         type="button"
         onClick={toggleTheme}
-        className="hover-chip fixed right-5 top-5 z-20 flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-md hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:text-white"
+        className="hover-chip fixed right-5 top-5 z-20 flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-md hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:text-white"
         aria-label="Toggle theme"
       >
         {isDark ? (
@@ -155,7 +155,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               onClick={handleInstantAccess}
               disabled={loading}
-              className="hover-cta flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
+              className="hover-cta flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-brand-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
             >
               <Zap className="h-4 w-4" />
               <span>Enter as Satyajit</span>
@@ -165,7 +165,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               onClick={handleQuickNewUser}
               disabled={loading}
-              className="hover-chip flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="hover-chip flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <UserPlus className="h-4 w-4 text-brand-600 dark:text-brand-400" />
               <span>New Fresh User</span>
@@ -176,11 +176,11 @@ export const LoginPage: React.FC = () => {
         {/* Detailed Credentials Card */}
         <div className="overflow-hidden rounded-3xl surface-30 p-7 backdrop-blur-xl hover-lift">
           {/* Mode Switcher */}
-          <div className="flex rounded-xl bg-slate-100 p-1 mb-6 dark:bg-slate-800/60">
+          <div className="flex rounded-full bg-slate-100 p-1 mb-6 dark:bg-slate-800/60">
             <button
               type="button"
               onClick={() => { setIsRegister(false); setError(null); }}
-              className={`flex-1 rounded-lg py-2 text-xs font-bold transition-all ${
+              className={`flex-1 rounded-full py-2 text-xs font-bold transition-all ${
                 !isRegister
                   ? 'bg-brand-600 text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -191,7 +191,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={() => { setIsRegister(true); setError(null); }}
-              className={`flex-1 rounded-lg py-2 text-xs font-bold transition-all ${
+              className={`flex-1 rounded-full py-2 text-xs font-bold transition-all ${
                 isRegister
                   ? 'bg-brand-600 text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -273,7 +273,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="group hover-cta mt-6 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
+              className="group hover-cta mt-6 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-brand-600 py-3 text-sm font-bold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
             >
               {loading ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -291,7 +291,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={fillDemoAccount}
-              className="flex w-full items-center justify-between rounded-xl border border-brand-500/30 bg-brand-500/5 px-3.5 py-2.5 text-xs font-medium text-brand-700 hover:bg-brand-500/10 transition-colors dark:text-brand-300"
+              className="hover-chip flex w-full items-center justify-between rounded-2xl border border-brand-500/30 bg-brand-500/5 px-4 py-2.5 text-xs font-medium text-brand-700 hover:bg-brand-500/10 dark:text-brand-300"
             >
               <span className="flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
@@ -303,7 +303,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={fillUatAccount}
-              className="flex w-full items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/5 px-3.5 py-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-500/10 transition-colors dark:text-emerald-300"
+              className="hover-chip flex w-full items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/5 px-4 py-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
             >
               <span className="flex items-center gap-1.5">
                 <CheckCircle className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />

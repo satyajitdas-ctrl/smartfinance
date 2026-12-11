@@ -129,7 +129,7 @@ export const ReportsPage: React.FC = () => {
             <span className="text-[11px] text-slate-500 dark:text-slate-400">Need the correct column format?</span>
             <button
               onClick={handleDownloadSample}
-              className="flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 transition-colors"
+              className="hover-chip flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-50 hover:text-brand-500 dark:text-brand-400 dark:hover:bg-brand-500/10 dark:hover:text-brand-300"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Download Sample CSV</span>
@@ -169,7 +169,7 @@ export const ReportsPage: React.FC = () => {
           <button
             onClick={handleExportCSV}
             disabled={downloading}
-            className="hover-cta flex min-h-[42px] items-center justify-center gap-2 w-full rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-500 disabled:opacity-50"
+            className="hover-cta flex min-h-[42px] items-center justify-center gap-2 w-full rounded-full bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-500 disabled:opacity-50"
           >
             <Download className={`h-4 w-4 ${downloading ? 'animate-spin' : ''}`} />
             <span>{downloading ? 'Preparing Archive...' : 'Export Complete Ledger (CSV)'}</span>

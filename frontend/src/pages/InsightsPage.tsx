@@ -159,7 +159,7 @@ export const InsightsPage: React.FC = () => {
         <button
           onClick={handleTriggerScan}
           disabled={scanning}
-          className="hover-cta flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
+          className="hover-cta flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
         >
           <Sparkles className={`h-4 w-4 ${scanning ? 'animate-spin' : ''}`} />
           <span>{scanning ? 'Running Isolation Forest...' : 'Scan Outliers with ML'}</span>
@@ -243,7 +243,7 @@ export const InsightsPage: React.FC = () => {
                     <button
                       onClick={() => handleReviewAnomaly(anom.transaction_id)}
                       disabled={reviewingId === anom.transaction_id}
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-100 transition-colors disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="hover-chip rounded-full border border-slate-300 bg-white px-4 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       {reviewingId === anom.transaction_id ? 'Saving...' : 'Mark Verified'}
                     </button>

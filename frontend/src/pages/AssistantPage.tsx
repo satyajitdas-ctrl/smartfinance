@@ -182,7 +182,7 @@ export const AssistantPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setConfirmClearOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900 transition-colors dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="hover-chip flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             title="Clear Chat History"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -267,7 +267,7 @@ export const AssistantPage: React.FC = () => {
             key={q}
             onClick={() => handleSend(q)}
             disabled={isTyping}
-            className="hover-chip rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-2xs hover:border-brand-500/50 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/10 dark:hover:text-white"
+            className="hover-chip rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[11px] font-medium text-slate-700 shadow-2xs hover:border-brand-500/50 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/10 dark:hover:text-white"
           >
             {q}
           </button>
@@ -275,7 +275,7 @@ export const AssistantPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowAllPrompts((prev) => !prev)}
-          className="hover-chip rounded-xl border border-dashed border-brand-500/40 bg-brand-500/5 px-2.5 py-1.5 text-[11px] font-semibold text-brand-600 hover:bg-brand-500/15 dark:text-brand-400"
+          className="hover-chip rounded-full border border-dashed border-brand-500/40 bg-brand-500/5 px-3 py-1.5 text-[11px] font-semibold text-brand-600 hover:bg-brand-500/15 dark:text-brand-400"
         >
           {showAllPrompts ? 'Show fewer' : `+${suggestedQuestions.length - 3} more`}
         </button>
@@ -292,13 +292,13 @@ export const AssistantPage: React.FC = () => {
           }}
           disabled={isTyping}
           placeholder="Ask a question about your spending, categories, savings, or budget limits..."
-          className="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white pl-4 pr-12 py-3 text-xs text-slate-900 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:text-white dark:placeholder-slate-500 transition-all"
+          className="w-full min-h-[44px] rounded-full border border-slate-200 bg-white pl-5 pr-12 py-3 text-xs text-slate-900 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:text-white dark:placeholder-slate-500 transition-all"
         />
 
         <button
           onClick={() => handleSend()}
           disabled={isTyping || !input.trim()}
-          className="hover-cta absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white shadow-md hover:bg-brand-500 disabled:opacity-40"
+          className="hover-cta absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-white shadow-md hover:bg-brand-500 disabled:opacity-40"
         >
           <Send className="h-3.5 w-3.5" />
         </button>
