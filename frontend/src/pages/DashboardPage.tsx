@@ -167,8 +167,8 @@ export const DashboardPage: React.FC = () => {
       ? '0 10px 15px -3px rgba(0, 0, 0, 0.4)'
       : '0 10px 15px -3px rgba(0, 0, 0, 0.08)',
   };
-  const gridStroke = isDark ? '#1e293b' : '#f1f5f9';
-  const axisStroke = isDark ? '#64748b' : '#94a3b8';
+  const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
+  const axisStroke = isDark ? '#94a3b8' : '#475569';
 
   return (
     <div className="space-y-8">

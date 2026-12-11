@@ -79,9 +79,9 @@ export const AnalyticsPage: React.FC = () => {
     color: isDark ? '#f8fafc' : '#0f172a',
     boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)'
   };
-  const gridStroke = isDark ? '#1e293b' : '#f1f5f9';
-  const axisStroke = isDark ? '#64748b' : '#94a3b8';
-  const prevBarFill = isDark ? '#475569' : '#94a3b8';
+  const gridStroke = isDark ? '#1e293b' : '#e2e8f0';
+  const axisStroke = isDark ? '#94a3b8' : '#475569';
+  const prevBarFill = isDark ? '#475569' : '#cbd5e1';
 
   return (
     <div className="space-y-6">

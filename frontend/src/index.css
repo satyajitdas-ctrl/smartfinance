@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --background: 210 40% 98%;
     --foreground: 222.2 84% 4.9%;
     /* 60-30-10 Color Rule Tokens (Light Mode) */
@@ -13,6 +14,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 225 44% 5%;
     --foreground: 210 40% 98%;
     /* 60-30-10 Color Rule Tokens (Dark Mode) */
@@ -25,6 +27,7 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    @apply bg-slate-50 dark:bg-[#070a12] transition-colors duration-300;
   }
 
   body {

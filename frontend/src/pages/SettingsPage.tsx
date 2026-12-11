@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Sun,
   Moon,
+  Monitor,
   RefreshCw,
   LogOut,
   Palette
@@ -19,7 +20,7 @@ import { clearApiCache } from '../services/api';
 
 export const SettingsPage: React.FC = () => {
   const { user, logout } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { preference, setTheme } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -142,7 +143,7 @@ export const SettingsPage: React.FC = () => {
             Choose your preferred visual workspace mode. Your preference is persisted automatically.
           </p>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2.5">
             <button
               type="button"
               onClick={() => {
@@ -150,13 +151,13 @@ export const SettingsPage: React.FC = () => {
                 toast.info('Switched to Light Mode');
               }}
               className={`hover-chip flex min-h-[44px] items-center justify-center gap-2 rounded-full border p-3 text-xs font-bold ${
-                theme === 'light'
+                preference === 'light'
                   ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-sm ring-1 ring-brand-500/40 dark:bg-brand-500/15 dark:text-brand-300'
                   : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               <Sun className="h-4 w-4 text-amber-500" />
-              <span>Light Mode</span>
+              <span>Light</span>
             </button>
 
             <button
@@ -166,13 +167,29 @@ export const SettingsPage: React.FC = () => {
                 toast.info('Switched to Dark Mode');
               }}
               className={`hover-chip flex min-h-[44px] items-center justify-center gap-2 rounded-full border p-3 text-xs font-bold ${
-                theme === 'dark'
-                  ? 'border-brand-500 bg-brand-500/15 text-brand-300 shadow-sm ring-1 ring-brand-500/40'
+                preference === 'dark'
+                  ? 'border-brand-500 bg-brand-500/15 text-brand-700 dark:text-brand-300 shadow-sm ring-1 ring-brand-500/40'
                   : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               <Moon className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
-              <span>Dark Mode</span>
+              <span>Dark</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTheme('system');
+                toast.info('Synced with OS System Theme');
+              }}
+              className={`hover-chip flex min-h-[44px] items-center justify-center gap-2 rounded-full border p-3 text-xs font-bold ${
+                preference === 'system'
+                  ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-sm ring-1 ring-brand-500/40 dark:bg-brand-500/15 dark:text-brand-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <Monitor className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
+              <span>System</span>
             </button>
           </div>
         </div>
