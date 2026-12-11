@@ -39,16 +39,18 @@ export const AssistantPage: React.FC = () => {
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [showAllPrompts, setShowAllPrompts] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const suggestedQuestions = [
     'How much did I spend this month?',
     'What is my biggest spending category?',
-    'Compare my expenses with last month.',
     'Am I likely to exceed my budget?',
+    'Compare my expenses with last month.',
     'How much did I save this month?',
     'Give me suggestions to reduce spending.',
   ];
+  const visiblePrompts = showAllPrompts ? suggestedQuestions : suggestedQuestions.slice(0, 3);
 
   // Scroll to bottom when messages update
   useEffect(() => {
@@ -189,8 +191,8 @@ export const AssistantPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Chat Messages Container */}
-      <div className="flex-1 overflow-y-auto rounded-2xl border border-slate-200/80 bg-white/80 p-4 sm:p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/60 dark:shadow-xl space-y-4">
+      {/* Chat Messages Container — 30% Surface */}
+      <div className="flex-1 overflow-y-auto rounded-2xl surface-30 p-4 sm:p-6 backdrop-blur-md space-y-4">
         {loadingHistory ? (
           <div className="flex items-center justify-center py-12 text-xs text-slate-400 gap-2">
             <RefreshCw className="h-4 w-4 animate-spin text-purple-500" />
@@ -254,22 +256,29 @@ export const AssistantPage: React.FC = () => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Suggested Quick Prompts */}
+      {/* Suggested Quick Prompts — Hick's Law Progressive Disclosure */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-          <Sparkles className="h-3 w-3 text-purple-500 dark:text-purple-400" />
+          <Sparkles className="h-3 w-3 text-brand-600 dark:text-brand-400" />
           <span>Quick Prompts:</span>
         </span>
-        {suggestedQuestions.map((q) => (
+        {visiblePrompts.map((q) => (
           <button
             key={q}
             onClick={() => handleSend(q)}
             disabled={isTyping}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-2xs hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 transition-colors disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-purple-500/40 dark:hover:bg-purple-500/10 dark:hover:text-white"
+            className="hover-chip rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow-2xs hover:border-brand-500/50 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/10 dark:hover:text-white"
           >
             {q}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setShowAllPrompts((prev) => !prev)}
+          className="hover-chip rounded-xl border border-dashed border-brand-500/40 bg-brand-500/5 px-2.5 py-1.5 text-[11px] font-semibold text-brand-600 hover:bg-brand-500/15 dark:text-brand-400"
+        >
+          {showAllPrompts ? 'Show fewer' : `+${suggestedQuestions.length - 3} more`}
+        </button>
       </div>
 
       {/* Input Bar */}
@@ -283,13 +292,13 @@ export const AssistantPage: React.FC = () => {
           }}
           disabled={isTyping}
           placeholder="Ask a question about your spending, categories, savings, or budget limits..."
-          className="w-full rounded-2xl border border-slate-200 bg-white pl-4 pr-12 py-3 text-xs text-slate-900 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:text-white dark:placeholder-slate-500"
+          className="w-full min-h-[44px] rounded-2xl border border-slate-200 bg-white pl-4 pr-12 py-3 text-xs text-slate-900 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90 dark:text-white dark:placeholder-slate-500 transition-all"
         />
 
         <button
           onClick={() => handleSend()}
           disabled={isTyping || !input.trim()}
-          className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white shadow-md hover:bg-brand-500 transition-colors disabled:opacity-40"
+          className="hover-cta absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white shadow-md hover:bg-brand-500 disabled:opacity-40"
         >
           <Send className="h-3.5 w-3.5" />
         </button>

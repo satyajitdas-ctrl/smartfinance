@@ -159,7 +159,7 @@ export const InsightsPage: React.FC = () => {
         <button
           onClick={handleTriggerScan}
           disabled={scanning}
-          className="flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-purple-600/30 transition-transform hover:bg-purple-500 active:scale-95 disabled:opacity-50"
+          className="hover-cta flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
         >
           <Sparkles className={`h-4 w-4 ${scanning ? 'animate-spin' : ''}`} />
           <span>{scanning ? 'Running Isolation Forest...' : 'Scan Outliers with ML'}</span>
@@ -273,7 +273,7 @@ export const InsightsPage: React.FC = () => {
             generatedInsights.map((ins) => (
               <div
                 key={ins.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-lg"
+                className="hover-lift flex flex-col justify-between rounded-2xl surface-30 p-5 backdrop-blur-md"
               >
                 <div>
                   <div className="flex items-center gap-2 mb-3">
@@ -293,8 +293,8 @@ export const InsightsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ML Forecasting Section */}
-      <div className="rounded-2xl border border-brand-500/30 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:bg-slate-900/70 dark:shadow-xl">
+      {/* ML Forecasting Section — 30% Surface + 10% Brand Definition */}
+      <div className="rounded-2xl surface-30 accent-10-define p-6 backdrop-blur-md hover-lift">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center mb-2">
           <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400">
             <Sparkles className="h-5 w-5" />
@@ -351,7 +351,7 @@ export const InsightsPage: React.FC = () => {
               {forecast.categories.map((c) => (
                 <div
                   key={c.category}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800/60 dark:bg-slate-900/60"
+                  className="hover-chip flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800/60 dark:bg-slate-900/60"
                 >
                   <div>
                     <span className="text-xs font-bold text-slate-900 dark:text-white">{c.category}</span>

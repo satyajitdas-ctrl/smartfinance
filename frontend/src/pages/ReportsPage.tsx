@@ -88,7 +88,7 @@ export const ReportsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* CSV Upload Card */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl flex flex-col justify-between">
+        <div className="rounded-2xl surface-30 accent-10-define p-6 backdrop-blur-md hover-lift flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 text-brand-600 dark:text-brand-400 mb-2">
               <Upload className="h-5 w-5" />
@@ -138,7 +138,7 @@ export const ReportsPage: React.FC = () => {
         </div>
 
         {/* CSV Export & Audit Card */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl flex flex-col justify-between">
+        <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 mb-2">
               <Download className="h-5 w-5" />
@@ -169,7 +169,7 @@ export const ReportsPage: React.FC = () => {
           <button
             onClick={handleExportCSV}
             disabled={downloading}
-            className="flex items-center justify-center gap-2 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-500 active:scale-95 transition-all disabled:opacity-50"
+            className="hover-cta flex min-h-[42px] items-center justify-center gap-2 w-full rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-500 disabled:opacity-50"
           >
             <Download className={`h-4 w-4 ${downloading ? 'animate-spin' : ''}`} />
             <span>{downloading ? 'Preparing Archive...' : 'Export Complete Ledger (CSV)'}</span>

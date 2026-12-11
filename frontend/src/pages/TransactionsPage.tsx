@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
@@ -45,6 +45,7 @@ export const TransactionsPage: React.FC = () => {
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Form State
   const [formDesc, setFormDesc] = useState('');
@@ -91,6 +92,19 @@ export const TransactionsPage: React.FC = () => {
       setSearchParams(searchParams, { replace: true });
     }
   }, [searchParams, setSearchParams]);
+
+  // Jakob's Law: Press '/' anywhere outside form fields to focus transaction search
+  useEffect(() => {
+    const onSlashFocus = (e: KeyboardEvent) => {
+      if (e.key !== '/' || isCreateOpen || editingTx) return;
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onSlashFocus);
+    return () => window.removeEventListener('keydown', onSlashFocus);
+  }, [isCreateOpen, editingTx]);
 
   // Close Create/Edit modal on Escape
   useEffect(() => {
@@ -316,7 +330,7 @@ export const TransactionsPage: React.FC = () => {
               resetForm();
               setIsCreateOpen(true);
             }}
-            className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 transition-transform hover:bg-brand-500 active:scale-95"
+            className="hover-cta flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500"
           >
             <Plus className="h-4 w-4" />
             <span>New Transaction</span>
@@ -324,25 +338,31 @@ export const TransactionsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white/90 shadow-sm dark:border-slate-800/80 dark:bg-slate-900/70 p-4 backdrop-blur-md md:flex-row md:items-center md:justify-between">
+      {/* Filter and Search Bar — 30% Surface + Proximity Grouping */}
+      <div className="flex flex-col gap-4 rounded-2xl surface-30 p-4 backdrop-blur-md md:flex-row md:items-center md:justify-between">
         {/* Search */}
         <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
           <input
+            ref={searchInputRef}
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search transactions by description..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 dark:border-slate-800 dark:bg-slate-950/70 dark:text-white dark:placeholder-slate-500 pl-10 pr-9 py-2 text-xs focus:border-brand-500 focus:outline-none"
+            placeholder="Search transactions by description... (Press /)"
+            className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 dark:border-slate-800 dark:bg-slate-950/70 dark:text-white dark:placeholder-slate-500 pl-10 pr-14 py-2 text-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
           />
-          {searchTerm && (
+          {searchTerm ? (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+              aria-label="Clear search"
             >
               <X className="h-3.5 w-3.5" />
             </button>
+          ) : (
+            <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-500">
+              /
+            </kbd>
           )}
         </div>
 
@@ -389,7 +409,7 @@ export const TransactionsPage: React.FC = () => {
       </div>
 
       {/* Transactions Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/90 shadow-sm dark:border-slate-800/80 dark:bg-slate-900/70 backdrop-blur-md">
+      <div className="overflow-hidden rounded-2xl surface-30 backdrop-blur-md">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
@@ -428,7 +448,7 @@ export const TransactionsPage: React.FC = () => {
                 </tr>
               ) : (
                 transactions.map((tx) => (
-                  <tr key={tx.id} className="group hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors">
+                  <tr key={tx.id} className="group hover-row">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div

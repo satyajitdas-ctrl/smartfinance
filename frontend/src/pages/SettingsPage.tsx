@@ -45,7 +45,7 @@ export const SettingsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* User Profile Card */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+        <div className="rounded-2xl surface-30 accent-10-define p-6 backdrop-blur-md hover-lift">
           <div className="flex items-center gap-2.5 text-brand-600 dark:text-brand-400 mb-4">
             <User className="h-5 w-5" />
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">User Profile</h3>
@@ -83,7 +83,7 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* AI & ML Architecture Configuration */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+        <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift">
           <div className="flex items-center gap-2.5 text-indigo-600 dark:text-indigo-400 mb-4">
             <Cpu className="h-5 w-5" />
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
@@ -131,7 +131,7 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Appearance & Theme Preferences */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+        <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift">
           <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400 mb-4">
             <Palette className="h-5 w-5" />
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
@@ -178,7 +178,7 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Workspace Controls & Cache */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+        <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift">
           <div className="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 mb-4">
             <RefreshCw className="h-5 w-5" />
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">

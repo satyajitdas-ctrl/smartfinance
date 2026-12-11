@@ -199,7 +199,7 @@ export const BudgetsPage: React.FC = () => {
 
           <button
             onClick={openCreateModal}
-            className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 transition-transform hover:bg-brand-500 active:scale-95"
+            className="hover-cta flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500"
           >
             <Plus className="h-4 w-4" />
             <span>Set Category Budget</span>
@@ -207,8 +207,8 @@ export const BudgetsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Global Utilization Banner */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+      {/* Global Utilization Banner — 30% Surface + 10% Indigo Accent Definition */}
+      <div className="rounded-2xl surface-30 accent-10-define p-6 backdrop-blur-md hover-lift">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -288,7 +288,7 @@ export const BudgetsPage: React.FC = () => {
             return (
               <div
                 key={b.id}
-                className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur-md transition-all hover:border-slate-300 hover:shadow-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-lg dark:hover:border-slate-700/80"
+                className="group hover-lift relative flex flex-col justify-between rounded-2xl surface-30 p-5 backdrop-blur-md"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">

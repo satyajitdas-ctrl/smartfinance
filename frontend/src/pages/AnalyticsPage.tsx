@@ -96,7 +96,7 @@ export const AnalyticsPage: React.FC = () => {
 
         <button
           onClick={fetchAnalytics}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white"
+          className="hover-chip flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Analytics</span>
@@ -104,7 +104,7 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       {/* Month-over-Month Comparison Chart */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+      <div className="rounded-2xl surface-30 accent-10-define p-6 backdrop-blur-md hover-lift">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Month-over-Month Category Comparison</h3>
@@ -151,7 +151,7 @@ export const AnalyticsPage: React.FC = () => {
 
       {/* Analytics Insights Grid */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-lg">
+        <div className="rounded-2xl surface-30 p-5 backdrop-blur-md hover-lift">
           <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 mb-2">
             <ArrowDownRight className="h-4 w-4" />
             <h4 className="text-xs font-bold uppercase tracking-wider">Top Reduced Category</h4>
@@ -166,7 +166,7 @@ export const AnalyticsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-lg">
+        <div className="rounded-2xl surface-30 p-5 backdrop-blur-md hover-lift">
           <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 mb-2">
             <ArrowUpRight className="h-4 w-4" />
             <h4 className="text-xs font-bold uppercase tracking-wider">Top Increased Category</h4>
@@ -181,7 +181,7 @@ export const AnalyticsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-lg">
+        <div className="rounded-2xl surface-30 p-5 backdrop-blur-md hover-lift">
           <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 mb-2">
             <TrendingUp className="h-4 w-4" />
             <h4 className="text-xs font-bold uppercase tracking-wider">Active Categories</h4>
@@ -194,7 +194,7 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       {/* Category Breakdown Table & Share List */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+      <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift">
         <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">Category Spending Distribution</h3>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
           Detailed share of expenditures by lifestyle category for {currMonthName}

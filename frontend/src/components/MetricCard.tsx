@@ -54,8 +54,10 @@ export const MetricCard: React.FC<MetricCardProps> = ({
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 dark:border-slate-800/80 dark:bg-slate-900/70 p-5 shadow-lg dark:shadow-xl backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 ${schemeStyles.border} ${schemeStyles.glow}`}
+      className={`group relative overflow-hidden rounded-2xl surface-30 p-5 backdrop-blur-md hover-lift ${schemeStyles.border} ${schemeStyles.glow}`}
     >
+      {/* 10% Accent top definition hairline revealed cleanly on hover */}
+      <span className="pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-brand-600 via-brand-500 to-indigo-400 transition-transform duration-300 group-hover:scale-x-100" />
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{title}</p>
@@ -68,7 +70,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           {subtitle && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
         </div>
 
-        <div className={`rounded-xl p-3 shadow-inner ${schemeStyles.iconBg}`}>
+        <div className={`rounded-xl p-3 shadow-inner transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3 ${schemeStyles.iconBg}`}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

@@ -172,8 +172,8 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl border border-indigo-200/90 bg-gradient-to-r from-white via-indigo-50/40 to-white shadow-md dark:border-brand-500/30 dark:bg-gradient-to-r dark:from-slate-900 dark:via-brand-950/40 dark:to-slate-900 p-6 lg:p-8 transition-colors duration-200">
+      {/* Welcome Banner — 30% Surface + 10% Indigo Accent Definition */}
+      <div className="relative overflow-hidden rounded-3xl surface-30 accent-10-define p-6 lg:p-8 backdrop-blur-md hover-lift">
         <div className="relative z-10 flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-brand-500/10 dark:bg-brand-500/15 px-3 py-1 text-xs font-semibold text-brand-600 dark:text-brand-400 border border-brand-500/20 mb-3">
@@ -225,10 +225,10 @@ export const DashboardPage: React.FC = () => {
 
             <button
               onClick={() => navigate('/transactions')}
-              className="flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 transition-transform hover:bg-brand-500 active:scale-95"
+              className="group hover-cta flex min-h-[42px] items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500"
             >
               <span>Manage Transactions</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
         </div>
@@ -238,7 +238,7 @@ export const DashboardPage: React.FC = () => {
       {anomalies.length > 0 && (
         <div
           onClick={() => navigate('/insights')}
-          className="group cursor-pointer rounded-2xl border border-amber-400/60 bg-amber-500/10 dark:border-amber-500/40 dark:bg-gradient-to-r dark:from-amber-950/30 dark:via-slate-900 dark:to-slate-900 p-4 transition-all hover:border-amber-500/70 hover:bg-amber-500/15 backdrop-blur-md shadow-md"
+          className="group hover-lift cursor-pointer rounded-2xl border border-amber-400/60 bg-amber-500/10 dark:border-amber-500/40 dark:bg-gradient-to-r dark:from-amber-950/30 dark:via-slate-900 dark:to-slate-900 p-4 hover:border-amber-500/70 hover:bg-amber-500/15 backdrop-blur-md shadow-md"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -304,7 +304,7 @@ export const DashboardPage: React.FC = () => {
       {/* Primary Analytics Section: Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Income vs Expenses Bar Chart */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white/90 shadow-sm dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl p-6 backdrop-blur-md lg:col-span-2">
+        <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift lg:col-span-2">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Monthly Cash Flow Telemetry</h3>
@@ -342,7 +342,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Category Breakdown Donut */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white/90 shadow-sm dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl p-6 backdrop-blur-md">
+        <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift">
           <div className="mb-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Expense Distribution</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">Category-wise breakdown from live database</p>
@@ -384,7 +384,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Spending Trends Area Chart */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white/90 shadow-sm dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl p-6 backdrop-blur-md">
+      <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Net Savings Growth Trajectory</h3>
@@ -432,7 +432,7 @@ export const DashboardPage: React.FC = () => {
       {/* Recent Transactions & AI Insight Alert */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Recent Transactions Table */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white/90 shadow-sm dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl p-6 backdrop-blur-md lg:col-span-2">
+        <div className="rounded-2xl surface-30 p-6 backdrop-blur-md hover-lift lg:col-span-2">
           <div className="flex items-center justify-between mb-5">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Recent Transactions</h3>
@@ -465,7 +465,11 @@ export const DashboardPage: React.FC = () => {
                   </tr>
                 ) : (
                   recentTx.map((tx) => (
-                    <tr key={tx.id} className="group hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                    <tr
+                      key={tx.id}
+                      onClick={() => navigate('/transactions')}
+                      className="group hover-row cursor-pointer"
+                    >
                       <td className="py-3 font-medium text-slate-800 dark:text-slate-200">{tx.description}</td>
                       <td className="py-3">
                         <span className="inline-block rounded-md bg-slate-100 text-slate-700 border border-slate-200 dark:border-transparent dark:bg-slate-800 dark:text-slate-300 px-2 py-0.5 text-xs font-medium">
@@ -491,8 +495,8 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* AI Financial Alert Card */}
-        <div className="flex flex-col justify-between rounded-2xl border border-indigo-200 bg-gradient-to-b from-indigo-50/70 via-white to-white shadow-sm dark:border-indigo-500/30 dark:bg-gradient-to-b dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 p-6 backdrop-blur-md">
+        {/* AI Financial Alert Card — 30% Surface + 10% Brand Definition */}
+        <div className="flex flex-col justify-between rounded-2xl surface-30 accent-10-define p-6 backdrop-blur-md hover-lift">
           <div>
             <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 mb-3">
               <Sparkles className="h-5 w-5" />
@@ -521,10 +525,10 @@ export const DashboardPage: React.FC = () => {
 
           <button
             onClick={() => navigate('/assistant')}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-600/30 transition-colors hover:bg-indigo-500"
+            className="group hover-cta mt-6 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-brand-600/30 hover:bg-brand-500"
           >
             <span>Ask AI Finance Assistant</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </div>
       </div>

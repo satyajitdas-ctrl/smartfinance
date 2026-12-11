@@ -97,12 +97,12 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 text-slate-900 transition-colors duration-200 selection:bg-brand-500 selection:text-white dark:bg-slate-950 dark:text-slate-100">
+    <div className="relative flex min-h-screen items-center justify-center surface-60 px-4 py-12 text-slate-900 transition-colors duration-200 selection:bg-brand-600 selection:text-white dark:text-slate-100">
       {/* Top-right Theme Toggle */}
       <button
         type="button"
         onClick={toggleTheme}
-        className="fixed right-5 top-5 z-20 flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-md transition-all hover:bg-slate-100 active:scale-95 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:text-white"
+        className="hover-chip fixed right-5 top-5 z-20 flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur-md hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:text-white"
         aria-label="Toggle theme"
       >
         {isDark ? (
@@ -133,8 +133,8 @@ export const LoginPage: React.FC = () => {
           </p>
         </div>
 
-        {/* 1-Click Frictionless Instant Access Hero Card */}
-        <div className="mb-5 overflow-hidden rounded-3xl border border-emerald-500/40 bg-gradient-to-br from-emerald-50 via-white to-white p-5 shadow-lg backdrop-blur-xl dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-900 dark:shadow-2xl">
+        {/* 1-Click Frictionless Instant Access Hero Card — 30% Surface + 10% Indigo Accent Definition */}
+        <div className="mb-5 overflow-hidden rounded-3xl surface-30 accent-10-define p-5 backdrop-blur-xl hover-lift">
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
@@ -155,7 +155,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               onClick={handleInstantAccess}
               disabled={loading}
-              className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/30 transition-all hover:bg-emerald-500 active:scale-95 disabled:opacity-50"
+              className="hover-cta flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-brand-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
             >
               <Zap className="h-4 w-4" />
               <span>Enter as Satyajit</span>
@@ -165,7 +165,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               onClick={handleQuickNewUser}
               disabled={loading}
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition-all hover:bg-slate-50 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="hover-chip flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <UserPlus className="h-4 w-4 text-brand-600 dark:text-brand-400" />
               <span>New Fresh User</span>
@@ -174,7 +174,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         {/* Detailed Credentials Card */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-7 shadow-xl backdrop-blur-xl dark:border-slate-800/80 dark:bg-slate-900/80 dark:shadow-2xl">
+        <div className="overflow-hidden rounded-3xl surface-30 p-7 backdrop-blur-xl hover-lift">
           {/* Mode Switcher */}
           <div className="flex rounded-xl bg-slate-100 p-1 mb-6 dark:bg-slate-800/60">
             <button
@@ -273,14 +273,14 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-lg shadow-brand-600/30 transition-all hover:bg-brand-500 active:scale-98 disabled:opacity-50"
+              className="group hover-cta mt-6 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 disabled:opacity-50"
             >
               {loading ? (
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
               ) : (
                 <>
                   <span>{isRegister ? 'Register & Enter Workspace' : 'Sign In to Workspace'}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </>
               )}
             </button>

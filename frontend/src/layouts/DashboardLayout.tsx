@@ -40,15 +40,31 @@ export const DashboardLayout: React.FC = () => {
       .catch((err) => console.warn('Health check failed:', err));
   }, []);
 
-  const navItems = [
-    { name: 'Dashboard', path: '/', icon: LayoutDashboard },
-    { name: 'Transactions', path: '/transactions', icon: Receipt },
-    { name: 'Budgets', path: '/budgets', icon: PieChart },
-    { name: 'Spending Analytics', path: '/analytics', icon: TrendingUp },
-    { name: 'AI Insights', path: '/insights', icon: Sparkles },
-    { name: 'AI Finance Assistant', path: '/assistant', icon: Bot },
-    { name: 'Reports & Import', path: '/reports', icon: FileSpreadsheet },
-    { name: 'Settings & Profile', path: '/settings', icon: Settings },
+  // Hick's & Miller's Law: Group 8 navigation destinations into 3 scannable clusters (2-3 items each)
+  const navGroups = [
+    {
+      label: 'Core Ledger',
+      items: [
+        { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+        { name: 'Transactions', path: '/transactions', icon: Receipt },
+        { name: 'Budgets', path: '/budgets', icon: PieChart },
+      ],
+    },
+    {
+      label: 'AI & Analytics',
+      items: [
+        { name: 'Spending Analytics', path: '/analytics', icon: TrendingUp },
+        { name: 'AI Insights', path: '/insights', icon: Sparkles },
+        { name: 'AI Finance Assistant', path: '/assistant', icon: Bot },
+      ],
+    },
+    {
+      label: 'Workspace',
+      items: [
+        { name: 'Reports & Import', path: '/reports', icon: FileSpreadsheet },
+        { name: 'Settings & Profile', path: '/settings', icon: Settings },
+      ],
+    },
   ];
 
   const handleLogout = () => {
@@ -57,7 +73,7 @@ export const DashboardLayout: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+    <div className="flex h-screen w-full overflow-hidden surface-60 text-slate-900 dark:text-slate-100 transition-colors duration-200">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -66,9 +82,9 @@ export const DashboardLayout: React.FC = () => {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar — 30% Elevated Surface */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white/95 dark:border-slate-800/80 dark:bg-slate-900/95 backdrop-blur-md transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200/90 bg-white/95 dark:border-slate-800/80 dark:bg-slate-900/95 backdrop-blur-md transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -95,33 +111,49 @@ export const DashboardLayout: React.FC = () => {
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 space-y-1.5 overflow-y-auto px-4 py-5">
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Platform Menu
-          </p>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={() => setSidebarOpen(false)}
-                className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
-                  isActive
-                    ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon className={`h-4 w-4 transition-transform group-hover:scale-110 ${isActive ? 'text-white' : 'text-slate-400 dark:text-slate-400 group-hover:text-brand-500'}`} />
-                  <span>{item.name}</span>
-                </div>
-                {isActive && <ChevronRight className="h-4 w-4 text-white/80" />}
-              </NavLink>
-            );
-          })}
+        {/* Navigation Links — Hick's & Miller's Law Chunking + Fitts's Law Targets */}
+        <nav className="flex-1 space-y-5 overflow-y-auto px-4 py-5">
+          {navGroups.map((group) => (
+            <div key={group.label} className="space-y-1">
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                {group.label}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = location.pathname === item.path;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`group flex min-h-[42px] items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
+                      isActive
+                        ? 'bg-brand-600 text-white shadow-md shadow-brand-600/30'
+                        : 'text-slate-600 hover:translate-x-1 hover:bg-slate-100/90 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon
+                        className={`h-4 w-4 transition-transform duration-200 group-hover:scale-110 ${
+                          isActive
+                            ? 'text-white'
+                            : 'text-slate-400 group-hover:text-brand-600 dark:text-slate-400 dark:group-hover:text-brand-400'
+                        }`}
+                      />
+                      <span>{item.name}</span>
+                    </div>
+                    <ChevronRight
+                      className={`h-4 w-4 transition-all duration-200 ${
+                        isActive
+                          ? 'text-white/90 translate-x-0 opacity-100'
+                          : 'text-brand-500 -translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-70'
+                      }`}
+                    />
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* User Card & Logout Footer */}
@@ -141,7 +173,7 @@ export const DashboardLayout: React.FC = () => {
 
           <button
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500"
+            className="hover-chip flex w-full min-h-[40px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/60 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign Out</span>
@@ -175,39 +207,39 @@ export const DashboardLayout: React.FC = () => {
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-300 dark:hover:text-white dark:hover:border-slate-700 px-2.5 py-1.5 text-xs font-semibold transition-all active:scale-95 shadow-sm"
+              className="group hover-chip flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:text-white dark:hover:border-brand-500/40 px-3 py-1.5 text-xs font-semibold shadow-sm"
               title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
               aria-label="Toggle theme"
             >
               {isDark ? (
                 <>
-                  <Sun className="h-4 w-4 text-amber-400 transition-transform hover:rotate-90 duration-300" />
+                  <Sun className="h-4 w-4 text-amber-400 transition-transform duration-300 group-hover:rotate-90" />
                   <span className="hidden sm:inline">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-4 w-4 text-indigo-600 transition-transform hover:-rotate-12 duration-300" />
+                  <Moon className="h-4 w-4 text-brand-600 transition-transform duration-300 group-hover:-rotate-12" />
                   <span className="hidden sm:inline">Dark</span>
                 </>
               )}
             </button>
 
             {/* Currency pill */}
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/50 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               <IndianRupee className="h-3.5 w-3.5" />
               <span>INR (₹)</span>
             </div>
 
             {/* Backend connection status */}
-            <div className="hidden md:flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40 px-2.5 py-1 text-xs text-slate-600 dark:text-slate-300">
+            <div className="hidden md:flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/50 px-2.5 py-1 text-xs text-slate-600 dark:text-slate-300">
               <Activity className="h-3.5 w-3.5 text-emerald-500 animate-pulse" />
               <span>API: {health?.status === 'healthy' ? 'Connected' : 'Checking...'}</span>
             </div>
 
-            {/* Quick action button */}
+            {/* Quick action button — 10% Accent Von Restorff Focus + Fitts's Law target */}
             <button
               onClick={() => navigate('/transactions?new=1')}
-              className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-600/20 transition-transform hover:bg-brand-500 active:scale-95"
+              className="hover-cta flex min-h-[38px] items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-600/25 hover:bg-brand-500"
             >
               <span>+ Add Transaction</span>
             </button>
@@ -215,7 +247,7 @@ export const DashboardLayout: React.FC = () => {
             {/* User Profile Avatar Pill */}
             <div
               onClick={() => navigate('/settings')}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-slate-700 px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+              className="hover-chip flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 hover:border-brand-500/40 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-brand-500/40 px-2.5 py-1 text-xs text-slate-700 dark:text-slate-300 cursor-pointer"
               title="View Profile & Settings"
             >
               <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-500 text-[11px] font-bold text-white shadow-sm">

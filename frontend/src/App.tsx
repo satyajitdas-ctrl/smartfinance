@@ -24,7 +24,7 @@ export const App: React.FC = () => {
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
-            <Suspense fallback={<div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-8"><PageSkeleton /></div>}>
+            <Suspense fallback={<div className="min-h-screen surface-60 p-8"><PageSkeleton /></div>}>
               <Routes>
                 {/* Public Authentication Route */}
                 <Route path="/login" element={<LoginPage />} />
