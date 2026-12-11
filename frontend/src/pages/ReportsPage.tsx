@@ -18,8 +18,10 @@ import {
   importTransactionsCSV,
   CSVImportResult,
 } from '../services/api';
+import { useToast } from '../context/ToastContext';
 
 export const ReportsPage: React.FC = () => {
+  const toast = useToast();
   const [uploading, setUploading] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [importResult, setImportResult] = useState<CSVImportResult | null>(null);
@@ -28,8 +30,9 @@ export const ReportsPage: React.FC = () => {
   const handleDownloadSample = async () => {
     try {
       await downloadSampleCSV();
+      toast.success('Sample CSV template downloaded');
     } catch (err) {
-      alert('Failed to download sample CSV template.');
+      toast.error('Failed to download sample CSV template.');
     }
   };
 
@@ -37,8 +40,9 @@ export const ReportsPage: React.FC = () => {
     try {
       setDownloading(true);
       await exportTransactionsCSV();
+      toast.success('Financial ledger exported to CSV');
     } catch (err) {
-      alert('Failed to export transactions. Ensure you are logged in and have recorded transactions.');
+      toast.error('Failed to export transactions. Ensure you are logged in and have recorded transactions.');
     } finally {
       setDownloading(false);
     }
@@ -60,8 +64,11 @@ export const ReportsPage: React.FC = () => {
 
       const res = await importTransactionsCSV(file);
       setImportResult(res);
+      toast.success(`Imported ${res.imported_count} transaction${res.imported_count === 1 ? '' : 's'} from CSV`);
     } catch (err: any) {
-      setUploadError(err.response?.data?.detail || 'Failed to process CSV file.');
+      const msg = err.response?.data?.detail || 'Failed to process CSV file.';
+      setUploadError(msg);
+      toast.error(msg);
     } finally {
       setUploading(false);
       // Reset input value so same file can be re-selected if desired

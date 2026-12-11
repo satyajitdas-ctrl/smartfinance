@@ -1,18 +1,37 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
-  Settings,
   User,
-  Shield,
   Cpu,
-  Database,
   IndianRupee,
   Bot,
-  CheckCircle2
+  CheckCircle2,
+  Sun,
+  Moon,
+  RefreshCw,
+  LogOut,
+  Palette
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { useToast } from '../context/ToastContext';
+import { clearApiCache } from '../services/api';
 
 export const SettingsPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const toast = useToast();
+  const navigate = useNavigate();
+
+  const handleClearCache = () => {
+    clearApiCache();
+    toast.success('In-memory API cache cleared. Fresh data will load on next view.');
+  };
+
+  const handleSwitchAccount = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <div className="space-y-6">
@@ -108,6 +127,86 @@ export const SettingsPage: React.FC = () => {
                 Supports Gemini / OpenAI / Groq with 100% deterministic local calculation fallback.
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Appearance & Theme Preferences */}
+        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+          <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400 mb-4">
+            <Palette className="h-5 w-5" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              Appearance & Theme
+            </h3>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+            Choose your preferred visual workspace mode. Your preference is persisted automatically.
+          </p>
+
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setTheme('light');
+                toast.info('Switched to Light Mode');
+              }}
+              className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold transition-all ${
+                theme === 'light'
+                  ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-sm ring-1 ring-brand-500/40 dark:bg-brand-500/15 dark:text-brand-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <Sun className="h-4 w-4 text-amber-500" />
+              <span>Light Mode</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTheme('dark');
+                toast.info('Switched to Dark Mode');
+              }}
+              className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold transition-all ${
+                theme === 'dark'
+                  ? 'border-brand-500 bg-brand-500/15 text-brand-300 shadow-sm ring-1 ring-brand-500/40'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <Moon className="h-4 w-4 text-indigo-500 dark:text-indigo-400" />
+              <span>Dark Mode</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Workspace Controls & Cache */}
+        <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/70 dark:shadow-xl">
+          <div className="flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 mb-4">
+            <RefreshCw className="h-5 w-5" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              Workspace Controls
+            </h3>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+            Manage client-side SWR response caching or switch to another personal or UAT account.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              type="button"
+              onClick={handleClearCache}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Clear API Cache</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSwitchAccount}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 transition-colors dark:text-rose-400"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Switch / Sign Out</span>
+            </button>
           </div>
         </div>
       </div>

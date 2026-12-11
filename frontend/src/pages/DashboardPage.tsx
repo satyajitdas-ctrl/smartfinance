@@ -28,6 +28,7 @@ import {
 import { MetricCard } from '../components/MetricCard';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useToast } from '../context/ToastContext';
 import { useNavigate } from 'react-router-dom';
 import type { Transaction } from '../types';
 import {
@@ -36,6 +37,7 @@ import {
   seedTransactions,
   getCashflowTrends,
   getAnomalies,
+  clearApiCache,
   type TransactionSummaryData,
   type CashflowTrendItem,
   type AnomalyItem
@@ -44,6 +46,7 @@ import {
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
   const { isDark } = useTheme();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const getGreeting = () => {
@@ -121,9 +124,16 @@ export const DashboardPage: React.FC = () => {
     try {
       await seedTransactions();
       await loadDashboardData();
-    } catch (err) {
-      alert('Failed to seed transactions');
+      toast.success('Sample transactions populated successfully!');
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || 'Failed to seed transactions');
     }
+  };
+
+  const handleRefresh = async () => {
+    clearApiCache();
+    await loadDashboardData();
+    toast.info('Dashboard telemetry refreshed');
   };
 
   // Monthly trends visualization data (live API trends or fallback)
@@ -192,7 +202,17 @@ export const DashboardPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={handleRefresh}
+              disabled={loading}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white/80 px-3 py-2.5 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white"
+              title="Refresh Telemetry"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+
             {summary.transactions_count === 0 && (
               <button
                 onClick={handleSeed}
@@ -332,7 +352,7 @@ export const DashboardPage: React.FC = () => {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={categoryData.length > 0 ? categoryData : [{ name: 'No Expenses', value: 1, color: '#334155' }]}
+                  data={categoryData.length > 0 ? categoryData : [{ name: 'No Expenses', value: 1, color: isDark ? '#334155' : '#e2e8f0' }]}
                   cx="50%"
                   cy="50%"
                   innerRadius={60}
@@ -340,7 +360,7 @@ export const DashboardPage: React.FC = () => {
                   paddingAngle={4}
                   dataKey="value"
                 >
-                  {categoryData.map((entry, index) => (
+                  {(categoryData.length > 0 ? categoryData : [{ name: 'No Expenses', value: 1, color: isDark ? '#334155' : '#e2e8f0' }]).map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>

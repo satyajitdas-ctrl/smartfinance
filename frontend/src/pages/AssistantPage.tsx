@@ -14,6 +14,8 @@ import {
   Cpu
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import {
   sendChatMessage,
   getChatHistory,
@@ -30,10 +32,13 @@ interface LocalMessage {
 
 export const AssistantPage: React.FC = () => {
   const { user } = useAuth();
+  const toast = useToast();
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<LocalMessage[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(true);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const suggestedQuestions = [
@@ -134,9 +139,9 @@ export const AssistantPage: React.FC = () => {
     }
   };
 
-  const handleClearHistory = async () => {
-    if (!window.confirm('Are you sure you want to clear your conversation history?')) return;
+  const confirmClearHistory = async () => {
     try {
+      setClearing(true);
       await clearChatHistory();
       setMessages([
         {
@@ -146,8 +151,12 @@ export const AssistantPage: React.FC = () => {
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
+      setConfirmClearOpen(false);
+      toast.info('Chat history cleared');
     } catch (err: any) {
-      alert('Failed to clear chat history.');
+      toast.error('Failed to clear chat history.');
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -170,7 +179,7 @@ export const AssistantPage: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <button
-            onClick={handleClearHistory}
+            onClick={() => setConfirmClearOpen(true)}
             className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900 transition-colors dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             title="Clear Chat History"
           >
@@ -290,6 +299,16 @@ export const AssistantPage: React.FC = () => {
       <p className="text-center text-[10px] text-slate-500">
         🛡️ Zero-Hallucination Architecture: Figures are computed deterministically via SQL/Python before answer synthesis. No financial data is invented.
       </p>
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Clear Conversation History"
+        message="Are you sure you want to clear all saved messages in your AI Finance Assistant history?"
+        confirmLabel="Clear History"
+        loading={clearing}
+        onConfirm={confirmClearHistory}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 };

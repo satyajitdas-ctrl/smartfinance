@@ -24,8 +24,10 @@ import {
   ForecastResponse,
   MonthlyComparisonItem,
 } from '../services/api';
+import { useToast } from '../context/ToastContext';
 
 export const InsightsPage: React.FC = () => {
+  const toast = useToast();
   const [anomalies, setAnomalies] = useState<AnomalyItem[]>([]);
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -71,9 +73,10 @@ export const InsightsPage: React.FC = () => {
       // Refresh list
       const updated = await getAnomalies();
       setAnomalies(updated);
+      toast.success(res.message || 'Outlier scan complete');
       setTimeout(() => setScanMessage(null), 5000);
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Anomaly scan failed');
+      toast.error(err.response?.data?.detail || 'Anomaly scan failed');
     } finally {
       setScanning(false);
     }
@@ -86,8 +89,9 @@ export const InsightsPage: React.FC = () => {
       setAnomalies((prev) =>
         prev.map((a) => (a.transaction_id === id ? { ...a, review_status: 'confirmed_ok' } : a))
       );
+      toast.success('Transaction marked as Verified OK');
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to review transaction');
+      toast.error(err.response?.data?.detail || 'Failed to review transaction');
     } finally {
       setReviewingId(null);
     }

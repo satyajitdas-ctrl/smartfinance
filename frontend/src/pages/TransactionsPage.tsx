@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -27,8 +28,12 @@ import {
   getModelInfo,
   CategoryPrediction
 } from '../services/api';
+import { useToast } from '../context/ToastContext';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 
 export const TransactionsPage: React.FC = () => {
+  const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -38,6 +43,8 @@ export const TransactionsPage: React.FC = () => {
   // Modals state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Form State
   const [formDesc, setFormDesc] = useState('');
@@ -69,6 +76,34 @@ export const TransactionsPage: React.FC = () => {
     'Salary',
     'Other',
   ];
+
+  // Auto-open Add Transaction modal when launched from header "+ Add Transaction"
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setFormDesc('');
+      setFormAmount('');
+      setFormType('expense');
+      setFormCategory('Food');
+      setFormDate(new Date().toISOString().split('T')[0]);
+      setActionError(null);
+      setIsCreateOpen(true);
+      searchParams.delete('new');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  // Close Create/Edit modal on Escape
+  useEffect(() => {
+    if (!isCreateOpen && !editingTx) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) {
+        setIsCreateOpen(false);
+        setEditingTx(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCreateOpen, editingTx, submitting]);
 
   // Fetch ML Model Info on Mount
   useEffect(() => {
@@ -160,6 +195,7 @@ export const TransactionsPage: React.FC = () => {
       });
       setIsCreateOpen(false);
       resetForm();
+      toast.success('Transaction saved to ledger');
       await fetchTxList();
     } catch (err: any) {
       setActionError(err.response?.data?.detail || 'Failed to create transaction');
@@ -185,6 +221,7 @@ export const TransactionsPage: React.FC = () => {
       });
       setEditingTx(null);
       resetForm();
+      toast.success('Transaction updated');
       await fetchTxList();
     } catch (err: any) {
       setActionError(err.response?.data?.detail || 'Failed to update transaction');
@@ -194,13 +231,18 @@ export const TransactionsPage: React.FC = () => {
   };
 
   // Handle Delete Transaction
-  const handleDeleteTx = async (id: number) => {
-    if (!window.confirm('Are you sure you want to delete this transaction?')) return;
+  const confirmDeleteTx = async () => {
+    if (deleteTargetId === null) return;
     try {
-      await deleteTransaction(id);
-      setTransactions((prev) => prev.filter((t) => t.id !== id));
+      setDeleting(true);
+      await deleteTransaction(deleteTargetId);
+      setTransactions((prev) => prev.filter((t) => t.id !== deleteTargetId));
+      setDeleteTargetId(null);
+      toast.success('Transaction deleted');
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to delete transaction');
+      toast.error(err.response?.data?.detail || 'Failed to delete transaction');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -210,8 +252,9 @@ export const TransactionsPage: React.FC = () => {
       setLoading(true);
       const seeded = await seedTransactions();
       setTransactions(seeded);
+      toast.success('Sample transactions populated!');
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to seed data');
+      toast.error(err.response?.data?.detail || 'Failed to seed data');
     } finally {
       setLoading(false);
     }
@@ -447,7 +490,7 @@ export const TransactionsPage: React.FC = () => {
                           <Edit2 className="h-3.5 w-3.5" />
                         </button>
                         <button
-                          onClick={() => handleDeleteTx(tx.id)}
+                          onClick={() => setDeleteTargetId(tx.id)}
                           className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                           title="Delete Transaction"
                         >
@@ -465,8 +508,19 @@ export const TransactionsPage: React.FC = () => {
 
       {/* Add / Edit Transaction Modal */}
       {(isCreateOpen || editingTx) && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onClick={() => {
+            if (!submitting) {
+              setIsCreateOpen(false);
+              setEditingTx(null);
+            }
+          }}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
               {editingTx ? 'Edit Transaction' : 'Add New Transaction'}
             </h3>
@@ -620,6 +674,16 @@ export const TransactionsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={deleteTargetId !== null}
+        title="Delete Transaction"
+        message="Are you sure you want to permanently remove this transaction from your ledger? This action cannot be undone."
+        confirmLabel="Delete"
+        loading={deleting}
+        onConfirm={confirmDeleteTx}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   );
 };

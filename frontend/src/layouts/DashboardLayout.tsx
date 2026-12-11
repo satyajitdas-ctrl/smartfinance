@@ -73,7 +73,7 @@ export const DashboardLayout: React.FC = () => {
         }`}
       >
         {/* Brand header */}
-        <div className="flex h-18 items-center justify-between border-b border-slate-200 dark:border-slate-800/80 px-6">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 dark:border-slate-800/80 px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 shadow-lg shadow-brand-500/20">
               <Sparkles className="h-5 w-5 text-white" />
@@ -89,6 +89,7 @@ export const DashboardLayout: React.FC = () => {
           <button
             onClick={() => setSidebarOpen(false)}
             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
+            aria-label="Close navigation menu"
           >
             <X className="h-5 w-5" />
           </button>
@@ -151,11 +152,12 @@ export const DashboardLayout: React.FC = () => {
       {/* Main Container */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Header */}
-        <header className="flex h-18 shrink-0 items-center justify-between border-b border-slate-200 bg-white/80 dark:border-slate-800/80 dark:bg-slate-900/60 px-6 backdrop-blur-md">
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/80 dark:border-slate-800/80 dark:bg-slate-900/60 px-4 sm:px-6 backdrop-blur-md">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(true)}
               className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
+              aria-label="Open navigation menu"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -204,7 +206,7 @@ export const DashboardLayout: React.FC = () => {
 
             {/* Quick action button */}
             <button
-              onClick={() => navigate('/transactions')}
+              onClick={() => navigate('/transactions?new=1')}
               className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-600/20 transition-transform hover:bg-brand-500 active:scale-95"
             >
               <span>+ Add Transaction</span>

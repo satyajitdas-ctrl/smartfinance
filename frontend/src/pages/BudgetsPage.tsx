@@ -22,12 +22,17 @@ import {
   BudgetStatusItem,
   BudgetStatusResponse,
 } from '../services/api';
+import { useToast } from '../context/ToastContext';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 
 export const BudgetsPage: React.FC = () => {
+  const toast = useToast();
   const [data, setData] = useState<BudgetStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<BudgetStatusItem | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Form state
   const [formCategory, setFormCategory] = useState('Food');
@@ -70,6 +75,15 @@ export const BudgetsPage: React.FC = () => {
     fetchBudgets();
   }, [fetchBudgets]);
 
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) setIsModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isModalOpen, submitting]);
+
   const handleSaveBudget = async (e: React.FormEvent) => {
     e.preventDefault();
     const limitNum = parseFloat(formLimit);
@@ -84,6 +98,7 @@ export const BudgetsPage: React.FC = () => {
 
       if (editingBudget) {
         await updateBudgetLimit(editingBudget.id, limitNum);
+        toast.success(`Updated ${editingBudget.category} budget limit to ₹${limitNum.toLocaleString('en-IN')}`);
       } else {
         await createOrUpdateBudget({
           category: formCategory,
@@ -91,6 +106,7 @@ export const BudgetsPage: React.FC = () => {
           month: currentMonth,
           year: currentYear,
         });
+        toast.success(`Set ${formCategory} budget limit to ₹${limitNum.toLocaleString('en-IN')}`);
       }
 
       setIsModalOpen(false);
@@ -104,13 +120,18 @@ export const BudgetsPage: React.FC = () => {
     }
   };
 
-  const handleDeleteBudget = async (id: number) => {
-    if (!window.confirm('Are you sure you want to delete this category budget?')) return;
+  const confirmDeleteBudget = async () => {
+    if (deleteTargetId === null) return;
     try {
-      await deleteBudget(id);
+      setDeleting(true);
+      await deleteBudget(deleteTargetId);
+      setDeleteTargetId(null);
+      toast.success('Category budget removed');
       await fetchBudgets();
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to delete budget');
+      toast.error(err.response?.data?.detail || 'Failed to delete budget');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -118,9 +139,10 @@ export const BudgetsPage: React.FC = () => {
     try {
       setLoading(true);
       await seedDefaultBudgets(currentMonth, currentYear);
+      toast.success('Standard category budgets seeded');
       await fetchBudgets();
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to populate default budgets');
+      toast.error(err.response?.data?.detail || 'Failed to populate default budgets');
     } finally {
       setLoading(false);
     }
@@ -326,7 +348,7 @@ export const BudgetsPage: React.FC = () => {
                     <Edit2 className="h-3.5 w-3.5" />
                   </button>
                   <button
-                    onClick={() => handleDeleteBudget(b.id)}
+                    onClick={() => setDeleteTargetId(b.id)}
                     className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
                     title="Delete Budget"
                   >
@@ -341,8 +363,14 @@ export const BudgetsPage: React.FC = () => {
 
       {/* Set / Edit Budget Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/80">
-          <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/80"
+          onClick={() => !submitting && setIsModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
               {editingBudget ? `Edit Limit: ${editingBudget.category}` : 'Set Category Budget'}
             </h3>
@@ -412,6 +440,16 @@ export const BudgetsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={deleteTargetId !== null}
+        title="Delete Category Budget"
+        message="Are you sure you want to delete this category budget limit? Your historical transactions will not be affected."
+        confirmLabel="Delete Budget"
+        loading={deleting}
+        onConfirm={confirmDeleteBudget}
+        onCancel={() => setDeleteTargetId(null)}
+      />
     </div>
   );
 };
