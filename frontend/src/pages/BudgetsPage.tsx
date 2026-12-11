@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   PieChart,
   Plus,
@@ -361,16 +362,17 @@ export const BudgetsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Set / Edit Budget Modal */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/80 animate-backdrop-in"
-          onClick={() => !submitting && setIsModalOpen(false)}
-        >
+      {/* Set / Edit Budget Modal (rendered in document.body portal to bypass ancestor transforms) */}
+      {isModalOpen &&
+        createPortal(
           <div
-            className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-modal-in"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/80 animate-backdrop-in"
+            onClick={() => !submitting && setIsModalOpen(false)}
           >
+            <div
+              className="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-modal-in"
+              onClick={(e) => e.stopPropagation()}
+            >
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
               {editingBudget ? `Edit Limit: ${editingBudget.category}` : 'Set Category Budget'}
             </h3>
@@ -437,9 +439,10 @@ export const BudgetsPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
 
       <ConfirmDialog
         open={deleteTargetId !== null}

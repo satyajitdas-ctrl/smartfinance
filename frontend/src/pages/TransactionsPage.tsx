@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
@@ -527,21 +528,22 @@ export const TransactionsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Add / Edit Transaction Modal */}
-      {(isCreateOpen || editingTx) && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-backdrop-in"
-          onClick={() => {
-            if (!submitting) {
-              setIsCreateOpen(false);
-              setEditingTx(null);
-            }
-          }}
-        >
+      {/* Add / Edit Transaction Modal (rendered in document.body portal to bypass ancestor transforms) */}
+      {(isCreateOpen || editingTx) &&
+        createPortal(
           <div
-            className="w-full max-w-md rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 p-6 animate-modal-in"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-backdrop-in"
+            onClick={() => {
+              if (!submitting) {
+                setIsCreateOpen(false);
+                setEditingTx(null);
+              }
+            }}
           >
+            <div
+              className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 p-6 animate-modal-in"
+              onClick={(e) => e.stopPropagation()}
+            >
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">
               {editingTx ? 'Edit Transaction' : 'Add New Transaction'}
             </h3>
@@ -693,9 +695,10 @@ export const TransactionsPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
 
       <ConfirmDialog
         open={deleteTargetId !== null}
