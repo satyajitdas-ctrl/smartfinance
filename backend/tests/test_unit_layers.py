@@ -2,7 +2,9 @@ from datetime import date
 import pytest
 from sqlalchemy.exc import IntegrityError
 
+from app.core.config import Settings
 from app.core.exceptions import ResourceNotFoundError
+from app.core.init_db import seed_initial_data
 from app.core.security import get_password_hash
 from app.models.user import User
 from app.models.transaction import Transaction
@@ -211,3 +213,21 @@ def test_middleware_headers_and_structured_not_found(client, auth_headers):
     err_data = not_found_res.json()
     assert err_data["error_code"] == "RESOURCE_NOT_FOUND"
     assert "request_id" in err_data
+
+
+def test_render_first_boot_seed_and_config_normalizers(db_session):
+    # First-boot seed must succeed cleanly on a brand-new empty DB (e.g., fresh Render Postgres)
+    seed_initial_data(db_session)
+    demo_user = db_session.query(User).filter(User.email == "satyajit@example.com").first()
+    assert demo_user is not None
+    assert demo_user.name == "Satyajit Das"
+
+    # Settings must normalize Render's postgres:// URL and bare CORS hostnames
+    s = Settings(
+        DATABASE_URL="postgres://user:pass@dpg-host:5432/finwise",
+        CORS_ORIGINS="finwise-frontend.onrender.com,http://localhost:5173",
+    )
+    assert s.DATABASE_URL.startswith("postgresql://")
+    assert "https://finwise-frontend.onrender.com" in s.CORS_ORIGINS
+    assert "http://localhost:5173" in s.CORS_ORIGINS
+

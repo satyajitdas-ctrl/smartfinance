@@ -1,8 +1,14 @@
 import axios from 'axios';
 import type { AuthResponse, SystemHealth, User, Transaction } from '../types';
 
-const API_BASE_URL =
+const resolvedRemoteUrl =
   import.meta.env.VITE_API_URL ||
+  (import.meta.env.VITE_API_HOST
+    ? `https://${String(import.meta.env.VITE_API_HOST).replace(/^https?:\/\//, '')}/api/v1`
+    : '');
+
+const API_BASE_URL =
+  resolvedRemoteUrl ||
   (typeof window !== 'undefined' &&
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? 'http://127.0.0.1:8000/api/v1'

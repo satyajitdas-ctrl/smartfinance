@@ -14,8 +14,15 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
 
-    # Database
+    # Database (normalizes Render postgres:// URLs for SQLAlchemy 2.0)
     DATABASE_URL: str = "sqlite:///./finwise.db"
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        if isinstance(value, str) and value.startswith("postgres://"):
+            return value.replace("postgres://", "postgresql://", 1)
+        return value
 
     # AI / LLM Configuration
     LLM_PROVIDER: str = "gemini"  # gemini, openai, groq, fallback
@@ -23,7 +30,7 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     GROQ_API_KEY: str = ""
 
-    # CORS (supports JSON array or comma-separated origins in env vars)
+    # CORS (supports JSON array or comma-separated origins/hostnames in env vars)
     CORS_ORIGINS: Union[List[str], str] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
@@ -34,9 +41,15 @@ class Settings(BaseSettings):
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def _assemble_cors_origins(cls, value: Union[str, List[str]]) -> List[str]:
-        if isinstance(value, str) and not value.strip().startswith("["):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
-        return value  # type: ignore[return-value]
+        items = (
+            [origin.strip() for origin in value.split(",") if origin.strip()]
+            if isinstance(value, str) and not value.strip().startswith("[")
+            else list(value)
+        )
+        return [
+            origin if origin.startswith(("http://", "https://")) else f"https://{origin}"
+            for origin in items
+        ]
 
     model_config = SettingsConfigDict(
         env_file=".env",

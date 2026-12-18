@@ -17,10 +17,10 @@ def seed_initial_data(db: Session) -> None:
 
     if not demo_user:
         demo_user = User(
+            name="Satyajit Das",
             email=demo_email,
             hashed_password=get_password_hash("SecurePassword123!"),
-            full_name="Satyajit Das",
-            is_active=True,
+            currency="INR",
         )
         db.add(demo_user)
         db.commit()
@@ -32,10 +32,10 @@ def seed_initial_data(db: Session) -> None:
     uat_user = db.query(User).filter(User.email == uat_email).first()
     if not uat_user:
         uat_user = User(
+            name="UAT SDLC Tester",
             email=uat_email,
             hashed_password=get_password_hash("UatTesting2026!"),
-            full_name="UAT SDLC Tester",
-            is_active=True,
+            currency="INR",
         )
         db.add(uat_user)
         db.commit()
