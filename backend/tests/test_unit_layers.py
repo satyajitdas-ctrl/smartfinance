@@ -227,7 +227,7 @@ def test_render_first_boot_seed_and_config_normalizers(db_session):
         DATABASE_URL="postgres://user:pass@dpg-host:5432/finwise",
         CORS_ORIGINS="finwise-frontend.onrender.com,http://localhost:5173",
     )
-    assert s.DATABASE_URL.startswith("postgresql://")
+    assert s.DATABASE_URL.startswith("postgresql+psycopg://")
     assert "https://finwise-frontend.onrender.com" in s.CORS_ORIGINS
     assert "http://localhost:5173" in s.CORS_ORIGINS
 
