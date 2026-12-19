@@ -1,0 +1,19 @@
+name: Keep Render Backend Warm
+
+on:
+  schedule:
+    # Ping every 12 minutes on off-peak minutes to reduce GitHub Actions queue lag
+    # and keep Render's Free-tier web service under the 15-minute idle spin-down limit.
+    - cron: "4,16,28,40,52 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping FinWise backend health endpoint
+        run: |
+          curl --fail --silent --show-error --max-time 60 \
+            -w "\nHTTP %{http_code} in %{time_total}s\n" \
+            https://finwise-backend-3inc.onrender.com/health
