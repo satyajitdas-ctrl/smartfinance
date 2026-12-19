@@ -1,10 +1,20 @@
 import axios from 'axios';
 import type { AuthResponse, SystemHealth, User, Transaction } from '../types';
 
+function normalizeApiHost(rawHost: string): string {
+  const clean = rawHost.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  // Render `fromService` `property: host` injects the bare service slug without `.onrender.com`
+  const fullHost =
+    clean.includes('.') || clean.startsWith('localhost')
+      ? clean
+      : `${clean}.onrender.com`;
+  return `https://${fullHost}/api/v1`;
+}
+
 const resolvedRemoteUrl =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.VITE_API_HOST
-    ? `https://${String(import.meta.env.VITE_API_HOST).replace(/^https?:\/\//, '')}/api/v1`
+    ? normalizeApiHost(String(import.meta.env.VITE_API_HOST))
     : '');
 
 const API_BASE_URL =
