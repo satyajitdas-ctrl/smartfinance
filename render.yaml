@@ -1,5 +1,7 @@
 # Render Blueprint for FinWise AI (Full-Stack FastAPI + React + PostgreSQL)
-# Deploy directly from GitHub: https://dashboard.render.com/blueprints
+# Deploy directly from GitHub: https://dashboard.render.com/select-repo
+
+version: "1"
 
 databases:
   - name: finwise-db
@@ -35,19 +37,13 @@ services:
         fromDatabase:
           name: finwise-db
           property: connectionString
-      - key: CORS_ORIGINS
-        fromService:
-          type: web
-          name: finwise-frontend
-          property: host
 
   - type: web
     name: finwise-frontend
     runtime: static
-    plan: free
     rootDir: frontend
     buildCommand: npm ci && npm run build
-    staticPublishPath: dist
+    staticPublishPath: ./dist
     envVars:
       - key: NODE_VERSION
         value: "22.12.0"
