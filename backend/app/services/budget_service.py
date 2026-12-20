@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
 from app.core.exceptions import ResourceNotFoundError
+from app.core.seed_data import DEFAULT_BUDGETS
 from app.models.budget import Budget
 from app.repositories.budget_repository import BudgetRepository
 from app.repositories.transaction_repository import TransactionRepository
@@ -120,16 +121,7 @@ class BudgetService:
         target_month = month if month is not None else now.month
         target_year = year if year is not None else now.year
 
-        defaults = [
-            ("Food", 15000.0),
-            ("Rent", 18000.0),
-            ("Shopping", 8000.0),
-            ("Transportation", 5000.0),
-            ("Entertainment", 4000.0),
-            ("Bills", 6000.0),
-            ("Healthcare", 3000.0),
-            ("Education", 5000.0),
-        ]
+        defaults = DEFAULT_BUDGETS
 
         created: List[Budget] = []
         for category, limit in defaults:

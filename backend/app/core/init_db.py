@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.core.security import get_password_hash
-from app.core.seed_data import build_realistic_transactions
+from app.core.seed_data import DEFAULT_BUDGETS, build_realistic_transactions
 from app.models.user import User
 from app.models.transaction import Transaction
 from app.models.budget import Budget
@@ -77,18 +77,7 @@ def seed_initial_data(db: Session) -> None:
         .count()
     )
     if budget_count == 0:
-        default_budgets = [
-            ("Food", 15000.0),
-            ("Rent", 18000.0),
-            ("Shopping", 8000.0),
-            ("Transportation", 5000.0),
-            ("Entertainment", 4000.0),
-            ("Bills", 6000.0),
-            ("Healthcare", 3000.0),
-            ("Education", 5000.0),
-            ("Travel", 6000.0),
-            ("Investments", 15000.0),
-        ]
+        default_budgets = DEFAULT_BUDGETS
         for cat, limit in default_budgets:
             db.add(
                 Budget(

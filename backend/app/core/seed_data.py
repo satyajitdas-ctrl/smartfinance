@@ -5,6 +5,22 @@ from typing import List, Optional, Tuple
 
 SeedTxTuple = Tuple[str, float, str, str, date, bool, Optional[str]]
 
+DEFAULT_BUDGETS: List[Tuple[str, float]] = [
+    ("Food", 15000.0),
+    ("Rent", 18000.0),
+    ("Shopping", 8000.0),
+    ("Transportation", 5000.0),
+    ("Entertainment", 4000.0),
+    ("Bills", 6000.0),
+    ("Healthcare", 3000.0),
+    ("Education", 5000.0),
+    ("Travel", 12000.0),
+    ("Flights & Rail", 10000.0),
+    ("Hotels & Stays", 8000.0),
+    ("Weekend Trips", 6000.0),
+    ("Investments", 15000.0),
+]
+
 
 def shift_month_day(ref: date, months_back: int, target_day: int) -> date:
     """Return a valid date `months_back` months before `ref`, clamping current-month days to `ref.day`."""
@@ -68,8 +84,11 @@ def build_realistic_transactions(reference_date: Optional[date] = None) -> List[
         ),
         ("HDFC Nifty 50 Index Mutual Fund SIP", 15000.0, "expense", "Investments", shift_month_day(ref, 0, 10), False, None),
         ("IndiGo Flight Odisha to Pune", 4850.0, "expense", "Travel", shift_month_day(ref, 0, 12), False, None),
+        ("Taj Vivanta Pune Weekend Stay", 4600.0, "expense", "Hotels & Stays", shift_month_day(ref, 0, 13), False, None),
+        ("Savaari Intercity Cab & Lonavala Day Trip", 2350.0, "expense", "Weekend Trips", shift_month_day(ref, 0, 14), False, None),
         ("Zepto Fresh Fruits & Provisions", 740.0, "expense", "Food", shift_month_day(ref, 0, 15), False, None),
         ("IndianOil Petrol Pump Refill", 2150.0, "expense", "Transportation", shift_month_day(ref, 0, 17), False, None),
+        ("MakeMyTrip IndiGo Return Flight Booking", 5420.0, "expense", "Flights & Rail", shift_month_day(ref, 0, 18), False, None),
         ("Apollo Pharmacy Multivitamins & Meds", 960.0, "expense", "Healthcare", shift_month_day(ref, 0, 19), False, None),
         ("Myntra Footwear & Casual Apparel", 2799.0, "expense", "Shopping", shift_month_day(ref, 0, 20), False, None),
     ]

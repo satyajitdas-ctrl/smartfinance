@@ -51,6 +51,9 @@ export const BudgetsPage: React.FC = () => {
     'Rent',
     'Bills',
     'Travel',
+    'Flights & Rail',
+    'Hotels & Stays',
+    'Weekend Trips',
     'Investments',
     'Other',
   ];
