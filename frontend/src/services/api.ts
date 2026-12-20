@@ -31,21 +31,23 @@ export const apiClient = axios.create({
   },
 });
 
-// Fast in-memory cache for ultra-responsive tab transitions
+// Fast in-memory cache + in-flight request deduplication for instant tab transitions
 interface CacheEntry<T> {
   data: T;
   timestamp: number;
 }
 const apiMemoryCache = new Map<string, CacheEntry<any>>();
+const inflightRequests = new Map<string, Promise<any>>();
 
 export const clearApiCache = () => {
   apiMemoryCache.clear();
+  inflightRequests.clear();
 };
 
 export const cachedGet = async <T>(
   url: string,
   params?: Record<string, any>,
-  ttlMs: number = 12000
+  ttlMs: number = 45000
 ): Promise<T> => {
   const cacheKey = `${url}:${JSON.stringify(params || {})}`;
   const cached = apiMemoryCache.get(cacheKey);
@@ -53,9 +55,23 @@ export const cachedGet = async <T>(
     return cached.data;
   }
 
-  const res = await apiClient.get<T>(url, { params });
-  apiMemoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
-  return res.data;
+  const inflight = inflightRequests.get(cacheKey);
+  if (inflight) {
+    return inflight as Promise<T>;
+  }
+
+  const req = apiClient
+    .get<T>(url, { params })
+    .then((res) => {
+      apiMemoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
+      return res.data;
+    })
+    .finally(() => {
+      inflightRequests.delete(cacheKey);
+    });
+
+  inflightRequests.set(cacheKey, req);
+  return req;
 };
 
 // Attach Authorization header if access token exists
@@ -152,8 +168,7 @@ export const getTransactions = async (filters?: TransactionFilters): Promise<Tra
   if (filters?.skip !== undefined) params.skip = filters.skip;
   if (filters?.limit !== undefined) params.limit = filters.limit;
 
-  const response = await apiClient.get<Transaction[]>('/transactions', { params });
-  return response.data;
+  return cachedGet<Transaction[]>('/transactions', params, 45000);
 };
 
 export const createTransaction = async (data: {
@@ -181,7 +196,7 @@ export const deleteTransaction = async (id: number): Promise<{ message: string; 
 };
 
 export const getTransactionSummary = async (): Promise<TransactionSummaryData> => {
-  return cachedGet<TransactionSummaryData>('/transactions/summary', undefined, 10000);
+  return cachedGet<TransactionSummaryData>('/transactions/summary', undefined, 45000);
 };
 
 export const seedTransactions = async (): Promise<Transaction[]> => {
@@ -222,7 +237,7 @@ export const getCategoryBreakdown = async (): Promise<{
   return cachedGet<{ total_expense: number; categories: CategoryBreakdownItem[] }>(
     '/analytics/category-breakdown',
     undefined,
-    15000
+    45000
   );
 };
 
@@ -235,11 +250,11 @@ export const getMonthlyComparison = async (): Promise<{
     current_month: string;
     previous_month: string;
     categories: MonthlyComparisonItem[];
-  }>('/analytics/monthly-comparison', undefined, 15000);
+  }>('/analytics/monthly-comparison', undefined, 45000);
 };
 
 export const getCashflowTrends = async (): Promise<CashflowTrendItem[]> => {
-  return cachedGet<CashflowTrendItem[]>('/analytics/cashflow-trends', undefined, 15000);
+  return cachedGet<CashflowTrendItem[]>('/analytics/cashflow-trends', undefined, 45000);
 };
 
 // Machine Learning APIs
@@ -305,7 +320,7 @@ export const getBudgetsStatus = async (
   const params: any = {};
   if (month) params.month = month;
   if (year) params.year = year;
-  return cachedGet<BudgetStatusResponse>('/budgets/status', params, 10000);
+  return cachedGet<BudgetStatusResponse>('/budgets/status', params, 45000);
 };
 
 export const createOrUpdateBudget = async (data: {
@@ -369,7 +384,7 @@ export interface ForecastResponse {
 }
 
 export const getAnomalies = async (): Promise<AnomalyItem[]> => {
-  return cachedGet<AnomalyItem[]>('/ml/anomalies', undefined, 10000);
+  return cachedGet<AnomalyItem[]>('/ml/anomalies', undefined, 45000);
 };
 
 export const triggerAnomalyScan = async (): Promise<{
@@ -392,7 +407,7 @@ export const reviewAnomaly = async (
 };
 
 export const getExpenseForecast = async (): Promise<ForecastResponse> => {
-  return cachedGet<ForecastResponse>('/ml/forecast', undefined, 15000);
+  return cachedGet<ForecastResponse>('/ml/forecast', undefined, 45000);
 };
 
 // ----------------------------------------------------
@@ -413,8 +428,34 @@ export const sendChatMessage = async (message: string): Promise<ChatMessage> => 
 };
 
 export const getChatHistory = async (): Promise<ChatMessage[]> => {
-  const response = await apiClient.get<ChatMessage[]>('/assistant/history');
-  return response.data;
+  return cachedGet<ChatMessage[]>('/assistant/history', undefined, 45000);
+};
+
+// Warm both route API payloads silently before navigation
+export const prefetchRouteData = (path: string): void => {
+  const safe = (p: Promise<unknown>) => p.catch(() => undefined);
+  if (path === '/' || path === '/dashboard') {
+    safe(getTransactionSummary());
+    safe(getTransactions({ limit: 100 }));
+    safe(getCashflowTrends());
+    safe(getAnomalies());
+  } else if (path === '/transactions') {
+    safe(getTransactions());
+  } else if (path === '/budgets') {
+    const now = new Date();
+    safe(getBudgetsStatus(now.getMonth() + 1, now.getFullYear()));
+  } else if (path === '/analytics') {
+    safe(getCashflowTrends());
+    safe(getCategoryBreakdown());
+    safe(getMonthlyComparison());
+  } else if (path === '/insights') {
+    safe(getAnomalies());
+    safe(getExpenseForecast());
+    safe(getMonthlyComparison());
+    safe(getCategoryBreakdown());
+  } else if (path === '/assistant') {
+    safe(getChatHistory());
+  }
 };
 
 export const clearChatHistory = async (): Promise<{ message: string }> => {

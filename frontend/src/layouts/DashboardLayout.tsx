@@ -23,7 +23,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { checkHealth } from '../services/api';
+import { checkHealth, apiClient } from '../services/api';
+import { prefetchRoute } from '../utils/routePrefetch';
 import type { SystemHealth } from '../types';
 
 export const DashboardLayout: React.FC = () => {
@@ -38,6 +39,21 @@ export const DashboardLayout: React.FC = () => {
     checkHealth()
       .then(setHealth)
       .catch((err) => console.warn('Health check failed:', err));
+
+    // Warm key chunks & data when idle so tab switching feels instant
+    const warmTimer = window.setTimeout(() => {
+      ['/', '/transactions', '/budgets', '/insights', '/analytics'].forEach(prefetchRoute);
+    }, 800);
+
+    // Keep Render free-tier backend warm while the app tab stays open
+    const keepWarmTimer = window.setInterval(() => {
+      apiClient.get('/health').catch(() => undefined);
+    }, 10 * 60 * 1000);
+
+    return () => {
+      window.clearTimeout(warmTimer);
+      window.clearInterval(keepWarmTimer);
+    };
   }, []);
 
   // Hick's & Miller's Law: Group 8 navigation destinations into 3 scannable clusters (2-3 items each)
@@ -125,6 +141,8 @@ export const DashboardLayout: React.FC = () => {
                   <NavLink
                     key={item.path}
                     to={item.path}
+                    onMouseEnter={() => prefetchRoute(item.path)}
+                    onFocus={() => prefetchRoute(item.path)}
                     onClick={() => setSidebarOpen(false)}
                     className={`group flex min-h-[42px] items-center justify-between rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                       isActive

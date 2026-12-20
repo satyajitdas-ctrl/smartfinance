@@ -7,17 +7,18 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { PageSkeleton } from './components/PageSkeleton';
+import { pageLoaders } from './utils/routePrefetch';
 
 // Code-split pages on-demand for lightning-fast initial load times
-const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
-const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
-const TransactionsPage = lazy(() => import('./pages/TransactionsPage').then(m => ({ default: m.TransactionsPage })));
-const BudgetsPage = lazy(() => import('./pages/BudgetsPage').then(m => ({ default: m.BudgetsPage })));
-const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then(m => ({ default: m.AnalyticsPage })));
-const InsightsPage = lazy(() => import('./pages/InsightsPage').then(m => ({ default: m.InsightsPage })));
-const AssistantPage = lazy(() => import('./pages/AssistantPage').then(m => ({ default: m.AssistantPage })));
-const ReportsPage = lazy(() => import('./pages/ReportsPage').then(m => ({ default: m.ReportsPage })));
-const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const LoginPage = lazy(() => pageLoaders['/login']().then(m => ({ default: m.LoginPage })));
+const DashboardPage = lazy(() => pageLoaders['/']().then(m => ({ default: m.DashboardPage })));
+const TransactionsPage = lazy(() => pageLoaders['/transactions']().then(m => ({ default: m.TransactionsPage })));
+const BudgetsPage = lazy(() => pageLoaders['/budgets']().then(m => ({ default: m.BudgetsPage })));
+const AnalyticsPage = lazy(() => pageLoaders['/analytics']().then(m => ({ default: m.AnalyticsPage })));
+const InsightsPage = lazy(() => pageLoaders['/insights']().then(m => ({ default: m.InsightsPage })));
+const AssistantPage = lazy(() => pageLoaders['/assistant']().then(m => ({ default: m.AssistantPage })));
+const ReportsPage = lazy(() => pageLoaders['/reports']().then(m => ({ default: m.ReportsPage })));
+const SettingsPage = lazy(() => pageLoaders['/settings']().then(m => ({ default: m.SettingsPage })));
 
 export const App: React.FC = () => {
   return (
