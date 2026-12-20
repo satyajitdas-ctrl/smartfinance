@@ -2,6 +2,7 @@ from datetime import date
 from typing import List, Optional, Dict
 from sqlalchemy.orm import Session
 from app.core.exceptions import ResourceNotFoundError
+from app.core.seed_data import build_realistic_transactions
 from app.models.transaction import Transaction
 from app.repositories.transaction_repository import TransactionRepository
 from app.schemas.transaction import TransactionCreate, TransactionUpdate, TransactionSummary
@@ -122,32 +123,7 @@ class TransactionService:
         if self.repo.count_for_user(user_id) > 0:
             return self.repo.list_all_for_user(user_id)
 
-        today = date.today()
-
-        def d_curr(day_num: int) -> date:
-            return today.replace(day=max(1, min(day_num, today.day)))
-
-        sample_data = [
-            ("Monthly Tech Company Salary", 125000.0, "income", "Salary", d_curr(1), False, None),
-            ("BHK Apartment Rent Transfer", 18000.0, "expense", "Rent", d_curr(2), False, None),
-            ("Swiggy Gourmet Biryani Feast", 850.0, "expense", "Food", d_curr(3), False, None),
-            ("Uber City Office Commute", 320.0, "expense", "Transportation", d_curr(4), False, None),
-            ("Amazon Electronics Keyboard Upgrade", 4200.0, "expense", "Shopping", d_curr(5), False, None),
-            ("Reliance Jio Fiber Broadband", 999.0, "expense", "Bills", d_curr(5), False, None),
-            ("Zomato Dinner with Friends", 1450.0, "expense", "Food", d_curr(6), False, None),
-            ("Metro Smart Card Recharge", 500.0, "expense", "Transportation", d_curr(6), False, None),
-            ("Apollo Pharmacy Medicines", 620.0, "expense", "Healthcare", d_curr(7), False, None),
-            ("Blinkit Quick Grocery Order", 1120.0, "expense", "Food", d_curr(7), False, None),
-            (
-                "Annual Tech Conference Registration",
-                14500.0,
-                "expense",
-                "Education",
-                d_curr(7),
-                True,
-                "Expense is 4.5x above standard education threshold.",
-            ),
-        ]
+        sample_data = build_realistic_transactions()
 
         instances = [
             Transaction(

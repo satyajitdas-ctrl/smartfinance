@@ -1,6 +1,7 @@
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.core.security import get_password_hash
+from app.core.seed_data import build_realistic_transactions
 from app.models.user import User
 from app.models.transaction import Transaction
 from app.models.budget import Budget
@@ -45,26 +46,7 @@ def seed_initial_data(db: Session) -> None:
     # Check transactions
     tx_count = db.query(Transaction).filter(Transaction.user_id == demo_user.id).count()
     if tx_count == 0:
-        today = date.today()
-        def d_curr(day_num: int) -> date:
-            return today.replace(day=max(1, min(day_num, today.day)))
-
-        sample_transactions = [
-            ("Monthly Tech Company Salary", 125000.0, "income", "Salary", d_curr(1), False, None),
-            ("BHK Apartment Rent Transfer", 18000.0, "expense", "Rent", d_curr(2), False, None),
-            ("Swiggy Gourmet Biryani Feast", 850.0, "expense", "Food", d_curr(3), False, None),
-            ("Uber City Office Commute", 320.0, "expense", "Transportation", d_curr(4), False, None),
-            ("Amazon Electronics Keyboard Upgrade", 4200.0, "expense", "Shopping", d_curr(5), False, None),
-            ("Reliance Jio Fiber Broadband", 999.0, "expense", "Bills", d_curr(5), False, None),
-            ("Zomato Weekend Dinner with Friends", 1450.0, "expense", "Food", d_curr(6), False, None),
-            ("Cult.fit Gym & Fitness Membership", 2200.0, "expense", "Healthcare", d_curr(6), False, None),
-            ("BookMyShow IMAX Movie Tickets", 900.0, "expense", "Entertainment", d_curr(7), False, None),
-            ("Nature's Basket Weekly Groceries", 3650.0, "expense", "Food", d_curr(7), False, None),
-            ("Freelance Technical Writing Stipend", 15000.0, "income", "Salary", d_curr(8), False, None),
-            ("Tata Power Electricity Utility Bill", 2450.0, "expense", "Bills", d_curr(8), False, None),
-            ("Blinkit Quick Groceries & Snacks", 480.0, "expense", "Food", d_curr(9), False, None),
-            ("Luxury Designer Watch Purchase", 85000.0, "expense", "Shopping", d_curr(9), True, "Extreme spending outlier: 20x higher than typical category average"),
-        ]
+        sample_transactions = build_realistic_transactions()
         for desc, amt, tx_type, cat, tx_date, is_anom, reason in sample_transactions:
             db.add(
                 Transaction(
@@ -104,6 +86,8 @@ def seed_initial_data(db: Session) -> None:
             ("Bills", 6000.0),
             ("Healthcare", 3000.0),
             ("Education", 5000.0),
+            ("Travel", 6000.0),
+            ("Investments", 15000.0),
         ]
         for cat, limit in default_budgets:
             db.add(
