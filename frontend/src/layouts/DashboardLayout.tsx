@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Receipt,
   PieChart,
+  Target,
   TrendingUp,
   Sparkles,
   Bot,
@@ -109,7 +110,7 @@ export const DashboardLayout: React.FC = () => {
 
     // Warm key chunks & data when idle so tab switching feels instant
     const warmTimer = window.setTimeout(() => {
-      ['/', '/transactions', '/budgets', '/insights', '/analytics'].forEach(prefetchRoute);
+      ['/', '/transactions', '/budgets', '/planning', '/insights', '/analytics'].forEach(prefetchRoute);
     }, 800);
 
     // Keep Render free-tier backend warm while the app tab stays open
@@ -132,6 +133,7 @@ export const DashboardLayout: React.FC = () => {
         { name: 'Dashboard', path: '/', icon: LayoutDashboard },
         { name: 'Transactions', path: '/transactions', icon: Receipt },
         { name: 'Budgets', path: '/budgets', icon: PieChart },
+        { name: 'Goals & Bills', path: '/planning', icon: Target },
       ],
     },
     {

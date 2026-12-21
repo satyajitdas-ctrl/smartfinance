@@ -7,6 +7,7 @@ export const pageLoaders = {
   '/': () => import('../pages/DashboardPage'),
   '/transactions': () => import('../pages/TransactionsPage'),
   '/budgets': () => import('../pages/BudgetsPage'),
+  '/planning': () => import('../pages/PlanningPage'),
   '/analytics': () => import('../pages/AnalyticsPage'),
   '/insights': () => import('../pages/InsightsPage'),
   '/assistant': () => import('../pages/AssistantPage'),

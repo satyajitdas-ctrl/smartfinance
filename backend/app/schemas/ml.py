@@ -6,6 +6,19 @@ class CategoryPredictRequest(BaseModel):
     description: str = Field(..., min_length=1, max_length=255)
 
 
+class SmsParseRequest(BaseModel):
+    raw_text: str = Field(..., min_length=3, max_length=1000)
+
+
+class SmsParseResponse(BaseModel):
+    description: str
+    amount: float
+    transaction_type: str
+    category: str
+    confidence: float
+    transaction_date: str
+
+
 class CategoryPredictResponse(BaseModel):
     description: str
     predicted_category: str

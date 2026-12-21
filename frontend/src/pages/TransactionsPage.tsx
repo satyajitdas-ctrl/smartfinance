@@ -15,7 +15,8 @@ import {
   RefreshCw,
   Database,
   Cpu,
-  CheckCircle2
+  CheckCircle2,
+  MessageSquareText
 } from 'lucide-react';
 import type { Transaction } from '../types';
 import {
@@ -27,6 +28,7 @@ import {
   predictCategory,
   correctCategory,
   getModelInfo,
+  parseUpiSms,
   CategoryPrediction
 } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -65,6 +67,26 @@ export const TransactionsPage: React.FC = () => {
   const [predicting, setPredicting] = useState(false);
   const [correctionFeedback, setCorrectionFeedback] = useState<string | null>(null);
   const [modelTelemetry, setModelTelemetry] = useState<any>(null);
+  const [smsText, setSmsText] = useState('');
+  const [parsingSms, setParsingSms] = useState(false);
+
+  const handleParseSms = async () => {
+    if (!smsText.trim()) return;
+    try {
+      setParsingSms(true);
+      const res = await parseUpiSms(smsText.trim());
+      setFormDesc(res.description);
+      if (res.amount > 0) setFormAmount(String(res.amount));
+      setFormType(res.transaction_type);
+      setFormCategory(res.category);
+      setFormDate(res.transaction_date);
+      toast.success(`Auto-filled from SMS (${res.category}, ${Math.round(res.confidence * 100)}% confidence)`);
+    } catch (err: any) {
+      toast.error(getApiErrorMessage(err, 'Could not parse SMS alert'));
+    } finally {
+      setParsingSms(false);
+    }
+  };
 
   const categories = [
     'All',
@@ -553,6 +575,32 @@ export const TransactionsPage: React.FC = () => {
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
               Enter transaction details in INR (₹). Records are immediately saved in your database.
             </p>
+
+            {!editingTx && (
+              <div className="mb-4 rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-3 dark:bg-indigo-500/10">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                  <MessageSquareText className="h-3.5 w-3.5" />
+                  <span>Quick-Paste UPI / Bank SMS</span>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={smsText}
+                    onChange={(e) => setSmsText(e.target.value)}
+                    placeholder="e.g. INR 850 debited at Swiggy via UPI"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleParseSms}
+                    disabled={parsingSms || !smsText.trim()}
+                    className="hover-chip rounded-xl bg-brand-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-brand-500 disabled:opacity-50"
+                  >
+                    {parsingSms ? 'Parsing...' : 'Auto-Fill'}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {actionError && (
               <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-2.5 text-xs text-rose-600 dark:text-rose-300">

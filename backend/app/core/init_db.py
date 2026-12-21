@@ -5,6 +5,7 @@ from app.core.seed_data import DEFAULT_BUDGETS, build_realistic_transactions
 from app.models.user import User
 from app.models.transaction import Transaction
 from app.models.budget import Budget
+from app.services.planning_service import PlanningService
 
 
 def seed_initial_data(db: Session) -> None:
@@ -90,3 +91,8 @@ def seed_initial_data(db: Session) -> None:
             )
         db.commit()
         print(f"[+] Seeded {len(default_budgets)} default budgets for demo user.")
+
+    # Seed starter goals & recurring schedules if empty
+    planning = PlanningService(db)
+    planning.seed_default_goals(demo_user.id)
+    planning.seed_default_recurring(demo_user.id)

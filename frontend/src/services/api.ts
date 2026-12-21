@@ -263,7 +263,7 @@ export const getCashflowTrends = async (): Promise<CashflowTrendItem[]> => {
 export interface AlertItem {
   id: string;
   transaction_id?: number;
-  type: 'budget_exceeded' | 'budget_warning' | 'anomaly_flag';
+  type: 'budget_exceeded' | 'budget_warning' | 'anomaly_flag' | 'upcoming_bill';
   severity: 'critical' | 'warning';
   category: string;
   title: string;
@@ -382,6 +382,130 @@ export const seedDefaultBudgets = async (month?: number, year?: number): Promise
   return response.data;
 };
 
+export const copyPreviousBudgets = async (month?: number, year?: number): Promise<any[]> => {
+  const params: any = {};
+  if (month) params.month = month;
+  if (year) params.year = year;
+  const response = await apiClient.post<any[]>('/budgets/copy-previous', {}, { params });
+  return response.data;
+};
+
+// ----------------------------------------------------
+// UPI / Bank SMS Parser & Savings Goals / Recurring Bills
+// ----------------------------------------------------
+
+export interface SmsParseResult {
+  description: string;
+  amount: number;
+  transaction_type: 'income' | 'expense';
+  category: string;
+  confidence: number;
+  transaction_date: string;
+}
+
+export const parseUpiSms = async (raw_text: string): Promise<SmsParseResult> => {
+  const response = await apiClient.post<SmsParseResult>('/ml/parse-sms', { raw_text });
+  return response.data;
+};
+
+export interface GoalItem {
+  id: number;
+  user_id: number;
+  name: string;
+  category: string;
+  target_amount: number;
+  current_amount: number;
+  remaining_amount: number;
+  progress_percentage: number;
+  is_completed: boolean;
+  target_date?: string | null;
+  created_at: string;
+}
+
+export interface RecurringRuleItem {
+  id: number;
+  user_id: number;
+  description: string;
+  amount: number;
+  transaction_type: 'income' | 'expense';
+  category: string;
+  cadence: 'monthly' | 'weekly';
+  next_due_date: string;
+  is_active: boolean;
+  last_posted_date?: string | null;
+  days_until_due: number;
+  created_at: string;
+}
+
+export interface PlanningOverview {
+  total_goals_target: number;
+  total_goals_saved: number;
+  monthly_recurring_commitments: number;
+  due_soon_count: number;
+  goals: GoalItem[];
+  recurring_rules: RecurringRuleItem[];
+}
+
+export const getPlanningOverview = async (): Promise<PlanningOverview> => {
+  return cachedGet<PlanningOverview>('/planning/overview', undefined, 45000);
+};
+
+export const createGoal = async (data: {
+  name: string;
+  category: string;
+  target_amount: number;
+  current_amount?: number;
+  target_date?: string | null;
+}): Promise<GoalItem> => {
+  const response = await apiClient.post<GoalItem>('/planning/goals', data);
+  return response.data;
+};
+
+export const contributeGoal = async (id: number, amount: number): Promise<GoalItem> => {
+  const response = await apiClient.post<GoalItem>(`/planning/goals/${id}/contribute`, { amount });
+  return response.data;
+};
+
+export const deleteGoal = async (id: number): Promise<void> => {
+  await apiClient.delete(`/planning/goals/${id}`);
+};
+
+export const seedDefaultGoals = async (): Promise<GoalItem[]> => {
+  const response = await apiClient.post<GoalItem[]>('/planning/goals/seed-defaults');
+  return response.data;
+};
+
+export const createRecurringRule = async (data: {
+  description: string;
+  amount: number;
+  transaction_type: 'income' | 'expense';
+  category: string;
+  cadence: 'monthly' | 'weekly';
+  next_due_date: string;
+}): Promise<RecurringRuleItem> => {
+  const response = await apiClient.post<RecurringRuleItem>('/planning/recurring', data);
+  return response.data;
+};
+
+export const toggleRecurringRule = async (id: number): Promise<RecurringRuleItem> => {
+  const response = await apiClient.patch<RecurringRuleItem>(`/planning/recurring/${id}/toggle`);
+  return response.data;
+};
+
+export const postRecurringNow = async (id: number): Promise<{ rule: RecurringRuleItem; transaction_id: number }> => {
+  const response = await apiClient.post<{ rule: RecurringRuleItem; transaction_id: number }>(`/planning/recurring/${id}/post-now`);
+  return response.data;
+};
+
+export const deleteRecurringRule = async (id: number): Promise<void> => {
+  await apiClient.delete(`/planning/recurring/${id}`);
+};
+
+export const seedDefaultRecurring = async (): Promise<RecurringRuleItem[]> => {
+  const response = await apiClient.post<RecurringRuleItem[]>('/planning/recurring/seed-defaults');
+  return response.data;
+};
+
 // ----------------------------------------------------
 // Anomaly Detection & Forecasting APIs
 // ----------------------------------------------------
@@ -486,6 +610,8 @@ export const prefetchRouteData = (path: string): void => {
     safe(getCategoryBreakdown());
   } else if (path === '/assistant') {
     safe(getChatHistory());
+  } else if (path === '/planning') {
+    safe(getPlanningOverview());
   }
 };
 

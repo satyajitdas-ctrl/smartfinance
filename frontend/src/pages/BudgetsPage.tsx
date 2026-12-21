@@ -12,7 +12,10 @@ import {
   Edit2,
   Sparkles,
   Layers,
-  Calendar
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Copy
 } from 'lucide-react';
 import {
   getBudgetsStatus,
@@ -20,6 +23,7 @@ import {
   updateBudgetLimit,
   deleteBudget,
   seedDefaultBudgets,
+  copyPreviousBudgets,
   BudgetStatusItem,
   BudgetStatusResponse,
 } from '../services/api';
@@ -58,10 +62,16 @@ export const BudgetsPage: React.FC = () => {
     'Other',
   ];
 
-  const currentDate = new Date();
-  const currentMonth = currentDate.getMonth() + 1;
-  const currentYear = currentDate.getFullYear();
-  const monthName = currentDate.toLocaleString('default', { month: 'long' });
+  const nowDate = new Date();
+  const [currentMonth, setCurrentMonth] = useState(nowDate.getMonth() + 1);
+  const [currentYear, setCurrentYear] = useState(nowDate.getFullYear());
+  const monthName = new Date(currentYear, currentMonth - 1, 1).toLocaleString('default', { month: 'long' });
+
+  const shiftMonth = (delta: number) => {
+    const next = new Date(currentYear, currentMonth - 1 + delta, 1);
+    setCurrentMonth(next.getMonth() + 1);
+    setCurrentYear(next.getFullYear());
+  };
 
   const fetchBudgets = useCallback(async () => {
     try {
@@ -152,6 +162,23 @@ export const BudgetsPage: React.FC = () => {
     }
   };
 
+  const handleCopyPreviousMonth = async () => {
+    try {
+      setLoading(true);
+      const copied = await copyPreviousBudgets(currentMonth, currentYear);
+      if (copied.length === 0) {
+        toast.info('No budgets found in the previous month to copy');
+      } else {
+        toast.success(`Rolled over ${copied.length} category budgets from previous month`);
+      }
+      await fetchBudgets();
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || 'Failed to copy previous month budgets');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const openCreateModal = () => {
     setEditingBudget(null);
     setFormCategory('Food');
@@ -178,27 +205,52 @@ export const BudgetsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Monthly Budgets & Limits</h2>
-            <span className="flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600 shadow-sm dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+            <div className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-600 shadow-sm dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+              <button
+                type="button"
+                onClick={() => shiftMonth(-1)}
+                className="rounded-full p-1 hover:bg-slate-100 dark:hover:bg-slate-700"
+                aria-label="Previous month"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
               <Calendar className="h-3 w-3 text-brand-500 dark:text-brand-400" />
-              <span>{monthName} {currentYear}</span>
-            </span>
+              <span className="px-1 font-semibold">{monthName} {currentYear}</span>
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                className="rounded-full p-1 hover:bg-slate-100 dark:hover:bg-slate-700"
+                aria-label="Next month"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Allocate and monitor spending thresholds with live transaction progress tracking
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {(!data?.budgets || data.budgets.length === 0) && !loading && (
-            <button
-              onClick={handleSeedDefaults}
-              className="hover-chip flex min-h-[40px] items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Seed Standard Budgets</span>
-            </button>
+            <>
+              <button
+                onClick={handleCopyPreviousMonth}
+                className="hover-chip flex min-h-[40px] items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                <span>Copy Previous Month</span>
+              </button>
+              <button
+                onClick={handleSeedDefaults}
+                className="hover-chip flex min-h-[40px] items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-100 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Seed Standard Budgets</span>
+              </button>
+            </>
           )}
 
           <button

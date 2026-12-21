@@ -26,3 +26,5 @@ class User(Base):
     insights = relationship("AIInsight", back_populates="user", cascade="all, delete-orphan")
     chats = relationship("ChatHistory", back_populates="user", cascade="all, delete-orphan")
     corrections = relationship("CategoryCorrection", back_populates="user", cascade="all, delete-orphan")
+    goals = relationship("SavingsGoal", back_populates="user", cascade="all, delete-orphan")
+    recurring_rules = relationship("RecurringRule", back_populates="user", cascade="all, delete-orphan")

@@ -73,3 +73,14 @@ def seed_default_budgets(
 ):
     """Seed standard realistic Indian monthly budget allocations for easy testing."""
     return BudgetService(db).seed_defaults(current_user.id, month=month, year=year)
+
+
+@router.post("/copy-previous", response_model=List[BudgetResponse])
+def copy_previous_month_budgets(
+    month: Optional[int] = Query(None, ge=1, le=12),
+    year: Optional[int] = Query(None, ge=2020, le=2100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Roll over category budgets from the immediately preceding month into the target month."""
+    return BudgetService(db).copy_from_previous(current_user.id, month=month, year=year)

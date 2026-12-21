@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from app.core.database import get_db
 from app.models.transaction import Transaction
+from app.models.recurring import RecurringRule
 from app.models.user import User
 from app.api.deps import get_current_user
 from app.services.budget_service import BudgetService
@@ -270,6 +271,32 @@ def get_live_alerts(
                 "action_label": "Inspect Outlier",
                 "timestamp": str(a.transaction_date),
             })
+
+    # Upcoming recurring bills/SIPs due within 3 days
+    upcoming_rules = (
+        db.query(RecurringRule)
+        .filter(
+            RecurringRule.user_id == current_user.id,
+            RecurringRule.is_active == True,
+            RecurringRule.next_due_date <= today + timedelta(days=3),
+        )
+        .all()
+    )
+    for r in upcoming_rules:
+        days_left = (r.next_due_date - today).days
+        when_label = "Due today" if days_left == 0 else ("Overdue" if days_left < 0 else f"Due in {days_left}d")
+        alerts.append({
+            "id": f"recurring-{r.id}-{r.next_due_date.isoformat()}",
+            "type": "upcoming_bill",
+            "severity": "critical" if days_left <= 0 else "warning",
+            "category": r.category,
+            "title": f"{r.description} ({when_label})",
+            "message": f"Scheduled {r.cadence} {r.transaction_type} of ₹{r.amount:,.0f} on {r.next_due_date.isoformat()}.",
+            "amount": float(r.amount),
+            "route": "/planning",
+            "action_label": "Open Bills",
+            "timestamp": r.next_due_date.isoformat(),
+        })
 
     # Critical alerts first, then warnings
     severity_rank = {"critical": 0, "warning": 1}

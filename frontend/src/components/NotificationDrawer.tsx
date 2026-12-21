@@ -239,6 +239,8 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                               ? 'ML Outlier'
                               : alert.type === 'budget_exceeded'
                               ? '100%+ Exceeded'
+                              : alert.type === 'upcoming_bill'
+                              ? 'Upcoming Bill'
                               : '80%+ Warning'}
                           </span>
                           <span className="text-[11px] font-medium text-slate-400">

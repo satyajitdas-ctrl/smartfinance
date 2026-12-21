@@ -140,3 +140,35 @@ class BudgetService:
             else:
                 created.append(existing)
         return created
+
+    def copy_from_previous(
+        self,
+        user_id: int,
+        month: Optional[int] = None,
+        year: Optional[int] = None,
+    ) -> List[Budget]:
+        now = datetime.now(timezone.utc)
+        target_month = month if month is not None else now.month
+        target_year = year if year is not None else now.year
+        prev_month = target_month - 1 if target_month > 1 else 12
+        prev_year = target_year if target_month > 1 else target_year - 1
+
+        prev_budgets = self.repo.list_for_period(user_id=user_id, month=prev_month, year=prev_year)
+        result: List[Budget] = []
+        for pb in prev_budgets:
+            existing = self.repo.get_by_category_period(user_id, pb.category, target_month, target_year)
+            if existing:
+                result.append(existing)
+            else:
+                result.append(
+                    self.repo.create(
+                        Budget(
+                            user_id=user_id,
+                            category=pb.category,
+                            monthly_limit=pb.monthly_limit,
+                            month=target_month,
+                            year=target_year,
+                        )
+                    )
+                )
+        return result
