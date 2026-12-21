@@ -95,7 +95,7 @@ class AssistantService:
         ]
         top_cat = categories[0] if categories else None
 
-        # 4. Budgets
+        # 4. Budgets & per-category threshold alerts (80% / 100%)
         budgets = (
             db.query(Budget)
             .filter(
@@ -106,8 +106,32 @@ class AssistantService:
             .all()
         )
         total_budget_limit = sum(b.monthly_limit for b in budgets)
+        spent_by_cat = {c["category"]: c["amount"] for c in categories}
+        budget_alerts = []
+        for b in budgets:
+            cat_spent = spent_by_cat.get(b.category, 0.0)
+            pct = round((cat_spent / b.monthly_limit * 100), 1) if b.monthly_limit > 0 else 0.0
+            if pct >= 80.0:
+                budget_alerts.append({
+                    "category": b.category,
+                    "spent": round(cat_spent, 2),
+                    "limit": round(b.monthly_limit, 2),
+                    "percentage": pct,
+                    "status": "exceeded" if pct >= 100.0 else "warning",
+                })
 
-        # 5. Flagged Anomalies
+        # 5. Flagged Anomalies (include top unreviewed details for generative & grounded reasoning)
+        flagged_txs = (
+            db.query(Transaction)
+            .filter(
+                Transaction.user_id == user_id,
+                Transaction.is_flagged_anomaly == True,
+                Transaction.review_status == "unreviewed",
+            )
+            .order_by(Transaction.amount.desc())
+            .limit(5)
+            .all()
+        )
         flagged_count = (
             db.query(func.count(Transaction.id))
             .filter(
@@ -116,6 +140,15 @@ class AssistantService:
             )
             .scalar()
         ) or 0
+        unreviewed_anomalies = [
+            {
+                "description": t.description,
+                "amount": float(t.amount),
+                "category": t.category,
+                "date": str(t.transaction_date),
+            }
+            for t in flagged_txs
+        ]
 
         savings = cur_income_sum - cur_expenses_sum
         savings_rate = round((savings / cur_income_sum * 100), 1) if cur_income_sum > 0 else 0.0
@@ -137,7 +170,9 @@ class AssistantService:
             "top_category": top_cat,
             "total_budget": float(total_budget_limit),
             "budget_exceeded": cur_expenses_sum > total_budget_limit if total_budget_limit > 0 else False,
+            "budget_alerts": budget_alerts,
             "flagged_anomalies_count": int(flagged_count),
+            "unreviewed_anomalies": unreviewed_anomalies,
         }
 
     def generate_grounded_response(self, user_msg: str, ctx: Dict[str, Any]) -> Tuple_Response:
@@ -154,6 +189,24 @@ class AssistantService:
         top = ctx["top_category"]
         prev_exp = ctx["previous_expenses"]
         bgt = ctx["total_budget"]
+
+        # Intent: Alerts, notifications, or anomalies
+        if any(w in msg for w in ["alert", "notification", "anomal", "unusual", "outlier", "flag", "warning"]):
+            lines = []
+            for ba in ctx.get("budget_alerts", []):
+                tag = "EXCEEDED (100%+)" if ba["status"] == "exceeded" else "WARNING (80%+)"
+                lines.append(f"• **{ba['category']} [{tag}]**: ₹{ba['spent']:,.0f} / ₹{ba['limit']:,.0f} ({ba['percentage']}%)")
+            for ua in ctx.get("unreviewed_anomalies", []):
+                lines.append(f"• **ML Outlier ({ua['category']})**: {ua['description']} — ₹{ua['amount']:,.0f} on {ua['date']}")
+            if lines:
+                return (
+                    f"Here are your live alerts for {month} {ctx['current_year']}:\n\n" + "\n".join(lines),
+                    "alerts_summary",
+                )
+            return (
+                f"✅ All clear! No budgets have crossed the 80% warning threshold and there are no unreviewed anomalies in {month}.",
+                "alerts_summary",
+            )
 
         # Intent: Biggest spending category
         if any(w in msg for w in ["biggest", "highest", "top category", "most", "largest", "maximum"]):
@@ -264,16 +317,10 @@ class AssistantService:
         ctx = self.calculate_user_financial_context(db, user_id)
         grounded_text, intent = self.generate_grounded_response(message, ctx)
 
-        # Optional LLM integration if provider key configured
-        openai_key = getattr(settings, "OPENAI_API_KEY", None)
-        if openai_key and openai_key.startswith("sk-"):
-            try:
-                llm_response = await self._call_openai(openai_key, message, ctx, grounded_text)
-                if llm_response:
-                    grounded_text = llm_response
-            except Exception as e:
-                # Silently fallback to deterministic zero-hallucination grounded text
-                pass
+        # Optional generative LLM reasoning (Gemini / OpenAI / Groq) grounded in live ledger context
+        llm_response = await self._call_llm(message, ctx, grounded_text)
+        if llm_response:
+            grounded_text = llm_response
 
         return {
             "response": grounded_text,
@@ -287,47 +334,113 @@ class AssistantService:
             },
         }
 
-    async def _call_openai(
+    def _build_system_prompt(self, context: Dict[str, Any], grounded_baseline: str) -> str:
+        alerts_txt = ", ".join(
+            f"{a['category']} {a['percentage']}% (₹{a['spent']:,.0f}/₹{a['limit']:,.0f})"
+            for a in context.get("budget_alerts", [])
+        ) or "None"
+        anom_txt = ", ".join(
+            f"{u['description']} ₹{u['amount']:,.0f} ({u['category']})"
+            for u in context.get("unreviewed_anomalies", [])
+        ) or "None"
+        cats_txt = ", ".join(
+            f"{c['category']}: ₹{c['amount']:,.0f}" for c in context.get("categories", [])[:6]
+        ) or "None"
+        return (
+            "You are FinWise AI, an expert personal finance assistant. "
+            "You MUST ONLY cite the verified financial ledger metrics below. "
+            "NEVER hallucinate or invent numbers, dates, or transactions. Use INR (₹) formatting concisely.\n\n"
+            f"Verified Ledger Context ({context['current_month']} {context['current_year']}):\n"
+            f"- Total Income: ₹{context['current_income']:,.2f}\n"
+            f"- Total Expenses: ₹{context['current_expenses']:,.2f}\n"
+            f"- Net Savings: ₹{context['current_savings']:,.2f} ({context['savings_rate']}%)\n"
+            f"- Previous Month Expenses: ₹{context['previous_expenses']:,.2f}\n"
+            f"- Monthly Budget Limit: ₹{context['total_budget']:,.2f}\n"
+            f"- Top Categories: {cats_txt}\n"
+            f"- Active Budget Threshold Alerts (>=80%/100%): {alerts_txt}\n"
+            f"- Unreviewed Anomaly Flags: {anom_txt}\n"
+            f"- Deterministic Baseline Summary: {grounded_baseline}\n"
+        )
+
+    async def _call_llm(
         self,
-        api_key: str,
         user_message: str,
         context: Dict[str, Any],
         grounded_baseline: str,
     ) -> Optional[str]:
-        """Calls external OpenAI API with strict financial numbers grounding."""
-        system_prompt = (
-            "You are FinWise AI, an expert personal finance assistant. "
-            "You MUST ONLY use the provided verified financial data below. "
-            "NEVER hallucinate or invent transaction amounts, dates, or financial metrics. "
-            "Use INR (₹) formatting.\n\n"
-            f"Verified Financial Context for {context['current_month']} {context['current_year']}:\n"
-            f"- Total Income: ₹{context['current_income']}\n"
-            f"- Total Expenses: ₹{context['current_expenses']}\n"
-            f"- Net Savings: ₹{context['current_savings']} ({context['savings_rate']}%)\n"
-            f"- Previous Month Expenses: ₹{context['previous_expenses']}\n"
-            f"- Top Spending Category: {context['top_category']}\n"
-            f"- Monthly Budget Limit: ₹{context['total_budget']}\n"
-        )
+        """Dispatches grounded generative reasoning to Gemini, Groq, or OpenAI when configured."""
+        provider = (getattr(settings, "LLM_PROVIDER", "") or "fallback").lower().strip()
+        if provider == "fallback":
+            return None
 
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        }
+        system_prompt = self._build_system_prompt(context, grounded_baseline)
+        gemini_key = getattr(settings, "GEMINI_API_KEY", "") or ""
+        openai_key = getattr(settings, "OPENAI_API_KEY", "") or ""
+        groq_key = getattr(settings, "GROQ_API_KEY", "") or ""
+
+        try:
+            if (provider == "gemini" or (not openai_key and not groq_key)) and gemini_key.strip():
+                return await self._call_gemini(gemini_key.strip(), system_prompt, user_message)
+            if provider == "groq" and groq_key.strip():
+                return await self._call_openai_compatible(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    groq_key.strip(),
+                    "llama-3.1-8b-instant",
+                    system_prompt,
+                    user_message,
+                )
+            if openai_key.startswith("sk-"):
+                return await self._call_openai_compatible(
+                    "https://api.openai.com/v1/chat/completions",
+                    openai_key.strip(),
+                    "gpt-4o-mini",
+                    system_prompt,
+                    user_message,
+                )
+        except Exception:
+            # Silently fall back to deterministic zero-hallucination grounded response
+            return None
+        return None
+
+    async def _call_gemini(self, api_key: str, system_prompt: str, user_message: str) -> Optional[str]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
         body = {
-            "model": "gpt-4o-mini",
+            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_message}]}],
+            "generationConfig": {"temperature": 0.3, "maxOutputTokens": 350},
+        }
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            resp = await client.post(url, json=body)
+            if resp.status_code == 200:
+                candidates = resp.json().get("candidates") or []
+                if candidates:
+                    parts = candidates[0].get("content", {}).get("parts") or []
+                    if parts and parts[0].get("text"):
+                        return parts[0]["text"].strip()
+        return None
+
+    async def _call_openai_compatible(
+        self,
+        endpoint: str,
+        api_key: str,
+        model: str,
+        system_prompt: str,
+        user_message: str,
+    ) -> Optional[str]:
+        headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+        body = {
+            "model": model,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_message},
             ],
-            "max_tokens": 300,
+            "max_tokens": 350,
             "temperature": 0.3,
         }
-
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.post("https://api.openai.com/v1/chat/completions", headers=headers, json=body)
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            resp = await client.post(endpoint, headers=headers, json=body)
             if resp.status_code == 200:
-                data = resp.json()
-                return data["choices"][0]["message"]["content"]
+                return resp.json()["choices"][0]["message"]["content"]
         return None
 
 

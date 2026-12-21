@@ -37,3 +37,61 @@ def test_analytics_endpoints(client):
     assert trend_res.status_code == 200
     trend_data = trend_res.json()
     assert len(trend_data) == 6
+
+
+def test_live_alerts_thresholds_and_anomalies(client, auth_headers):
+    today = date.today()
+    # 100%+ exceeded budget (`Shopping`: 12000 spent / 8000 limit)
+    client.post(
+        "/api/v1/budgets/",
+        headers=auth_headers,
+        json={"category": "Shopping", "monthly_limit": 8000.0, "month": today.month, "year": today.year},
+    )
+    client.post(
+        "/api/v1/transactions",
+        headers=auth_headers,
+        json={
+            "description": "Electronics Laptop Upgrade",
+            "amount": 12000.0,
+            "transaction_type": "expense",
+            "category": "Shopping",
+            "transaction_date": today.isoformat(),
+        },
+    )
+
+    # 80%+ warning budget (`Food`: 8500 spent / 10000 limit)
+    client.post(
+        "/api/v1/budgets/",
+        headers=auth_headers,
+        json={"category": "Food", "monthly_limit": 10000.0, "month": today.month, "year": today.year},
+    )
+    client.post(
+        "/api/v1/transactions",
+        headers=auth_headers,
+        json={
+            "description": "Weekly Family Groceries",
+            "amount": 8500.0,
+            "transaction_type": "expense",
+            "category": "Food",
+            "transaction_date": today.isoformat(),
+        },
+    )
+
+    alerts_res = client.get("/api/v1/analytics/alerts", headers=auth_headers)
+    assert alerts_res.status_code == 200
+    payload = alerts_res.json()
+    assert payload["critical_count"] >= 1
+    assert payload["warning_count"] >= 1
+    alert_types = {(a["category"], a["type"]) for a in payload["alerts"]}
+    assert ("Shopping", "budget_exceeded") in alert_types
+    assert ("Food", "budget_warning") in alert_types
+
+    # Assistant alerts intent responds grounded in live alerts
+    chat_res = client.post(
+        "/api/v1/assistant/chat",
+        headers=auth_headers,
+        json={"message": "Show my budget alerts and notifications"},
+    )
+    assert chat_res.status_code == 200
+    assert chat_res.json()["intent"] == "alerts_summary"
+    assert "Shopping" in chat_res.json()["response"]

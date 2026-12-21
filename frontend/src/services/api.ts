@@ -42,6 +42,9 @@ const inflightRequests = new Map<string, Promise<any>>();
 export const clearApiCache = () => {
   apiMemoryCache.clear();
   inflightRequests.clear();
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('finwise:data-updated'));
+  }
 };
 
 export const cachedGet = async <T>(
@@ -255,6 +258,34 @@ export const getMonthlyComparison = async (): Promise<{
 
 export const getCashflowTrends = async (): Promise<CashflowTrendItem[]> => {
   return cachedGet<CashflowTrendItem[]>('/analytics/cashflow-trends', undefined, 45000);
+};
+
+export interface AlertItem {
+  id: string;
+  transaction_id?: number;
+  type: 'budget_exceeded' | 'budget_warning' | 'anomaly_flag';
+  severity: 'critical' | 'warning';
+  category: string;
+  title: string;
+  message: string;
+  amount: number;
+  limit?: number;
+  percentage?: number;
+  score?: number;
+  route: string;
+  action_label: string;
+  timestamp: string;
+}
+
+export interface AlertsResponse {
+  total_count: number;
+  critical_count: number;
+  warning_count: number;
+  alerts: AlertItem[];
+}
+
+export const getLiveAlerts = async (): Promise<AlertsResponse> => {
+  return cachedGet<AlertsResponse>('/analytics/alerts', undefined, 30000);
 };
 
 // Machine Learning APIs

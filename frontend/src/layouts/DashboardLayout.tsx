@@ -1,6 +1,7 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { PageSkeleton } from '../components/PageSkeleton';
+import { NotificationDrawer } from '../components/NotificationDrawer';
 import {
   LayoutDashboard,
   Receipt,
@@ -23,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { checkHealth, apiClient } from '../services/api';
+import { checkHealth, apiClient, getLiveAlerts, type AlertItem } from '../services/api';
 import { prefetchRoute } from '../utils/routePrefetch';
 import type { SystemHealth } from '../types';
 
@@ -34,11 +35,77 @@ export const DashboardLayout: React.FC = () => {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [health, setHealth] = useState<SystemHealth | null>(null);
+  const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [alertsLoading, setAlertsLoading] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const readStorageKey = `finwise_read_alerts_${user?.id ?? 'default'}`;
+  const [readIds, setReadIds] = useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem(`finwise_read_alerts_${user?.id ?? 'default'}`);
+      return saved ? new Set(JSON.parse(saved)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+
+  const fetchAlerts = useCallback(async () => {
+    try {
+      setAlertsLoading(true);
+      const res = await getLiveAlerts();
+      setAlerts(res.alerts || []);
+    } catch (err) {
+      console.warn('Alerts fetch notice:', err);
+    } finally {
+      setAlertsLoading(false);
+    }
+  }, []);
+
+  const persistReadIds = useCallback(
+    (next: Set<string>) => {
+      setReadIds(next);
+      try {
+        localStorage.setItem(readStorageKey, JSON.stringify(Array.from(next)));
+      } catch {
+        // Ignore storage quota errors
+      }
+    },
+    [readStorageKey]
+  );
+
+  const handleMarkRead = useCallback(
+    (id: string) => {
+      const next = new Set(readIds);
+      next.add(id);
+      persistReadIds(next);
+    },
+    [readIds, persistReadIds]
+  );
+
+  const handleMarkAllRead = useCallback(() => {
+    const next = new Set(readIds);
+    alerts.forEach((a) => next.add(a.id));
+    persistReadIds(next);
+  }, [alerts, readIds, persistReadIds]);
+
+  const unreadAlerts = useMemo(
+    () => alerts.filter((a) => !readIds.has(a.id)),
+    [alerts, readIds]
+  );
+  const hasUnreadCritical = useMemo(
+    () => unreadAlerts.some((a) => a.severity === 'critical'),
+    [unreadAlerts]
+  );
 
   useEffect(() => {
     checkHealth()
       .then(setHealth)
       .catch((err) => console.warn('Health check failed:', err));
+    fetchAlerts();
+
+    const onDataUpdated = () => {
+      fetchAlerts();
+    };
+    window.addEventListener('finwise:data-updated', onDataUpdated);
 
     // Warm key chunks & data when idle so tab switching feels instant
     const warmTimer = window.setTimeout(() => {
@@ -51,10 +118,11 @@ export const DashboardLayout: React.FC = () => {
     }, 10 * 60 * 1000);
 
     return () => {
+      window.removeEventListener('finwise:data-updated', onDataUpdated);
       window.clearTimeout(warmTimer);
       window.clearInterval(keepWarmTimer);
     };
-  }, []);
+  }, [fetchAlerts]);
 
   // Hick's & Miller's Law: Group 8 navigation destinations into 3 scannable clusters (2-3 items each)
   const navGroups = [
@@ -222,6 +290,26 @@ export const DashboardLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Actionable Notifications Bell */}
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="hover-chip relative flex min-h-[38px] items-center justify-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-slate-700 shadow-sm hover:bg-slate-200 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-brand-500/40 dark:hover:text-white"
+              title="Open Budget & Anomaly Alerts"
+              aria-label="Open notifications"
+            >
+              <Bell className="h-4 w-4" />
+              {unreadAlerts.length > 0 && (
+                <span
+                  className={`ml-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${
+                    hasUnreadCritical ? 'bg-rose-500' : 'bg-amber-500'
+                  }`}
+                >
+                  {unreadAlerts.length}
+                </span>
+              )}
+            </button>
+
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
@@ -287,6 +375,17 @@ export const DashboardLayout: React.FC = () => {
           </div>
         </main>
       </div>
+      {/* Slide-over Actionable Alerts Drawer */}
+      <NotificationDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        alerts={alerts}
+        readIds={readIds}
+        loading={alertsLoading}
+        onMarkRead={handleMarkRead}
+        onMarkAllRead={handleMarkAllRead}
+        onRefresh={fetchAlerts}
+      />
     </div>
   );
 };
