@@ -4,7 +4,6 @@ type ModuleLoader = () => Promise<unknown>;
 
 export const pageLoaders = {
   '/login': () => import('../pages/LoginPage'),
-  '/': () => import('../pages/DashboardPage'),
   '/transactions': () => import('../pages/TransactionsPage'),
   '/budgets': () => import('../pages/BudgetsPage'),
   '/planning': () => import('../pages/PlanningPage'),

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { User } from '../types';
-import { loginUser, registerUser, getCurrentUser } from '../services/api';
+import { loginUser, registerUser, getCurrentUser, clearApiCache } from '../services/api';
 
 interface AuthContextType {
   user: User | null;
@@ -18,13 +18,20 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('finwise_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('finwise_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
   const [token, setToken] = useState<string | null>(() => {
     return localStorage.getItem('finwise_token');
   });
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  // Optimistically render immediately when a cached session exists; revalidate in background
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    return !(localStorage.getItem('finwise_token') && localStorage.getItem('finwise_user'));
+  });
 
   const login = async (email: string, password: string) => {
     sessionStorage.removeItem('finwise_explicit_logout');
@@ -57,6 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    clearApiCache();
     setToken(null);
     setUser(null);
     localStorage.removeItem('finwise_token');

@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { checkHealth, apiClient, getLiveAlerts, type AlertItem } from '../services/api';
+import { checkHealth, apiClient, getLiveAlerts, bootstrapWorkspace, type AlertItem } from '../services/api';
 import { prefetchRoute } from '../utils/routePrefetch';
 import type { SystemHealth } from '../types';
 
@@ -98,20 +98,23 @@ export const DashboardLayout: React.FC = () => {
   );
 
   useEffect(() => {
-    checkHealth()
-      .then(setHealth)
-      .catch((err) => console.warn('Health check failed:', err));
-    fetchAlerts();
+    // Hydrate all core route caches in 1 single backend call before secondary effects fire
+    bootstrapWorkspace().finally(() => {
+      checkHealth()
+        .then(setHealth)
+        .catch((err) => console.warn('Health check failed:', err));
+      fetchAlerts();
+    });
 
     const onDataUpdated = () => {
       fetchAlerts();
     };
     window.addEventListener('finwise:data-updated', onDataUpdated);
 
-    // Warm key chunks & data when idle so tab switching feels instant
+    // Warm secondary JS chunks after initial paint
     const warmTimer = window.setTimeout(() => {
-      ['/', '/transactions', '/budgets', '/planning', '/insights', '/analytics'].forEach(prefetchRoute);
-    }, 800);
+      ['/transactions', '/budgets', '/planning', '/insights', '/analytics'].forEach(prefetchRoute);
+    }, 300);
 
     // Keep Render free-tier backend warm while the app tab stays open
     const keepWarmTimer = window.setInterval(() => {

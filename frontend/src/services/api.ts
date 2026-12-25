@@ -31,18 +31,72 @@ export const apiClient = axios.create({
   },
 });
 
-// Fast in-memory cache + in-flight request deduplication for instant tab transitions
+// Fast in-memory + sessionStorage SWR cache + in-flight deduplication + single-roundtrip bootstrap
 interface CacheEntry<T> {
   data: T;
   timestamp: number;
 }
 const apiMemoryCache = new Map<string, CacheEntry<any>>();
 const inflightRequests = new Map<string, Promise<any>>();
+const SWR_PREFIX = 'finwise_swr_v1:';
+let activeBootstrap: Promise<void> | null = null;
+
+const getTokenScope = (): string => {
+  if (typeof window === 'undefined') return 'anon';
+  const tok = localStorage.getItem('finwise_token') || '';
+  return tok ? tok.slice(-10) : 'anon';
+};
+
+const makeCacheKey = (url: string, params?: Record<string, any>): string =>
+  `${url}:${JSON.stringify(params || {})}`;
+
+const writeCache = (cacheKey: string, data: any) => {
+  const entry = { data, timestamp: Date.now() };
+  apiMemoryCache.set(cacheKey, entry);
+  if (typeof window !== 'undefined') {
+    try {
+      sessionStorage.setItem(`${SWR_PREFIX}${getTokenScope()}:${cacheKey}`, JSON.stringify(entry));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+};
+
+const readCache = <T>(cacheKey: string, ttlMs: number): T | null => {
+  const mem = apiMemoryCache.get(cacheKey);
+  if (mem && Date.now() - mem.timestamp < ttlMs) {
+    return mem.data as T;
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = sessionStorage.getItem(`${SWR_PREFIX}${getTokenScope()}:${cacheKey}`);
+      if (raw) {
+        const parsed = JSON.parse(raw) as CacheEntry<T>;
+        if (parsed && Date.now() - parsed.timestamp < ttlMs) {
+          apiMemoryCache.set(cacheKey, parsed);
+          return parsed.data;
+        }
+      }
+    } catch {
+      // Ignore parse errors
+    }
+  }
+  return null;
+};
 
 export const clearApiCache = () => {
   apiMemoryCache.clear();
   inflightRequests.clear();
+  activeBootstrap = null;
   if (typeof window !== 'undefined') {
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith(SWR_PREFIX)) sessionStorage.removeItem(k);
+      }
+    } catch {
+      // Ignore storage errors
+    }
     window.dispatchEvent(new CustomEvent('finwise:data-updated'));
   }
 };
@@ -52,10 +106,18 @@ export const cachedGet = async <T>(
   params?: Record<string, any>,
   ttlMs: number = 45000
 ): Promise<T> => {
-  const cacheKey = `${url}:${JSON.stringify(params || {})}`;
-  const cached = apiMemoryCache.get(cacheKey);
-  if (cached && Date.now() - cached.timestamp < ttlMs) {
-    return cached.data;
+  const cacheKey = makeCacheKey(url, params);
+  const cached = readCache<T>(cacheKey, ttlMs);
+  if (cached !== null) {
+    return cached;
+  }
+
+  if (activeBootstrap && url !== '/analytics/bootstrap') {
+    await activeBootstrap.catch(() => undefined);
+    const hydrated = readCache<T>(cacheKey, ttlMs);
+    if (hydrated !== null) {
+      return hydrated;
+    }
   }
 
   const inflight = inflightRequests.get(cacheKey);
@@ -66,7 +128,7 @@ export const cachedGet = async <T>(
   const req = apiClient
     .get<T>(url, { params })
     .then((res) => {
-      apiMemoryCache.set(cacheKey, { data: res.data, timestamp: Date.now() });
+      writeCache(cacheKey, res.data);
       return res.data;
     })
     .finally(() => {
@@ -75,6 +137,34 @@ export const cachedGet = async <T>(
 
   inflightRequests.set(cacheKey, req);
   return req;
+};
+
+export const bootstrapWorkspace = (): Promise<void> => {
+  if (activeBootstrap) return activeBootstrap;
+  activeBootstrap = apiClient
+    .get('/analytics/bootstrap')
+    .then((res) => {
+      const b = res.data || {};
+      const now = new Date();
+      const monthParams = { month: now.getMonth() + 1, year: now.getFullYear() };
+      if (b.summary) writeCache(makeCacheKey('/transactions/summary'), b.summary);
+      if (b.transactions) {
+        writeCache(makeCacheKey('/transactions', { limit: 100 }), b.transactions);
+        writeCache(makeCacheKey('/transactions', {}), b.transactions);
+      }
+      if (b.cashflow_trends) writeCache(makeCacheKey('/analytics/cashflow-trends'), b.cashflow_trends);
+      if (b.category_breakdown) writeCache(makeCacheKey('/analytics/category-breakdown'), b.category_breakdown);
+      if (b.monthly_comparison) writeCache(makeCacheKey('/analytics/monthly-comparison'), b.monthly_comparison);
+      if (b.budgets_status) writeCache(makeCacheKey('/budgets/status', monthParams), b.budgets_status);
+      if (b.planning_overview) writeCache(makeCacheKey('/planning/overview'), b.planning_overview);
+      if (b.anomalies) writeCache(makeCacheKey('/ml/anomalies'), b.anomalies);
+      if (b.alerts) writeCache(makeCacheKey('/analytics/alerts'), b.alerts);
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      activeBootstrap = null;
+    });
+  return activeBootstrap;
 };
 
 // Attach Authorization header if access token exists

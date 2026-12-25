@@ -97,3 +97,20 @@ def test_live_alerts_thresholds_and_anomalies(client, auth_headers, monkeypatch)
     assert chat_res.status_code == 200
     assert chat_res.json()["intent"] == "alerts_summary"
     assert "Shopping" in chat_res.json()["response"]
+
+    # Single-roundtrip bootstrap returns all core workspace keys cleanly
+    boot_res = client.get("/api/v1/analytics/bootstrap", headers=auth_headers)
+    assert boot_res.status_code == 200
+    boot = boot_res.json()
+    for key in [
+        "summary",
+        "transactions",
+        "cashflow_trends",
+        "category_breakdown",
+        "monthly_comparison",
+        "budgets_status",
+        "planning_overview",
+        "anomalies",
+        "alerts",
+    ]:
+        assert key in boot

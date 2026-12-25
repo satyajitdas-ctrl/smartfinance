@@ -7,11 +7,11 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { PageSkeleton } from './components/PageSkeleton';
+import { DashboardPage } from './pages/DashboardPage';
 import { pageLoaders } from './utils/routePrefetch';
 
-// Code-split pages on-demand for lightning-fast initial load times
+// Eagerly bundle primary Dashboard; code-split secondary pages + hover-prefetch them
 const LoginPage = lazy(() => pageLoaders['/login']().then(m => ({ default: m.LoginPage })));
-const DashboardPage = lazy(() => pageLoaders['/']().then(m => ({ default: m.DashboardPage })));
 const TransactionsPage = lazy(() => pageLoaders['/transactions']().then(m => ({ default: m.TransactionsPage })));
 const BudgetsPage = lazy(() => pageLoaders['/budgets']().then(m => ({ default: m.BudgetsPage })));
 const PlanningPage = lazy(() => pageLoaders['/planning']().then(m => ({ default: m.PlanningPage })));

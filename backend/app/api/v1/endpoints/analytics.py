@@ -10,6 +10,9 @@ from app.models.user import User
 from app.api.deps import get_current_user
 from app.services.budget_service import BudgetService
 from app.services.ml_service import MLService
+from app.services.transaction_service import TransactionService
+from app.services.planning_service import PlanningService
+from app.schemas.transaction import TransactionResponse
 
 router = APIRouter()
 
@@ -315,4 +318,26 @@ def get_live_alerts(
         "critical_count": critical_count,
         "warning_count": warning_count,
         "alerts": alerts,
+    }
+
+
+@router.get("/bootstrap", summary="Single-Roundtrip Workspace Telemetry Bootstrap")
+def get_workspace_bootstrap(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Hydrates core dashboard, ledger, budgets, planning, alerts, and ML endpoints in one HTTP call."""
+    today = date.today()
+    tx_service = TransactionService(db)
+    tx_list = tx_service.list_transactions(user_id=current_user.id, limit=100)
+    return {
+        "summary": tx_service.get_summary(current_user.id),
+        "transactions": [TransactionResponse.model_validate(t) for t in tx_list],
+        "cashflow_trends": get_cashflow_trends(db=db, current_user=current_user),
+        "category_breakdown": get_category_breakdown(db=db, current_user=current_user, month=None, year=None),
+        "monthly_comparison": get_monthly_comparison(db=db, current_user=current_user),
+        "budgets_status": BudgetService(db).get_budget_status(current_user.id, today.month, today.year),
+        "planning_overview": PlanningService(db).get_overview(current_user.id),
+        "anomalies": MLService(db).get_flagged_anomalies(current_user.id),
+        "alerts": get_live_alerts(db=db, current_user=current_user),
     }
