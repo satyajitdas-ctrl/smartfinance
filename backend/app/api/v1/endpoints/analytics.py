@@ -223,7 +223,7 @@ def get_live_alerts(
         spent = float(b["spent_amount"])
         limit = float(b["monthly_limit"])
         cat = b["category"]
-        if pct >= 100.0:
+        if pct > 100.0:
             alerts.append({
                 "id": f"budget-100-{cat}-{period_key}",
                 "type": "budget_exceeded",
@@ -239,12 +239,17 @@ def get_live_alerts(
                 "timestamp": period_key,
             })
         elif pct >= 80.0:
+            title = (
+                f"{cat} Reached Limit (100.0%)"
+                if pct >= 100.0
+                else f"{cat} Approaching Limit ({pct:.1f}%)"
+            )
             alerts.append({
                 "id": f"budget-80-{cat}-{period_key}",
                 "type": "budget_warning",
                 "severity": "warning",
                 "category": cat,
-                "title": f"{cat} Approaching Limit ({pct:.1f}%)",
+                "title": title,
                 "message": f"Spent ₹{spent:,.0f} of ₹{limit:,.0f} monthly cap (₹{max(0.0, limit - spent):,.0f} left).",
                 "amount": spent,
                 "limit": limit,

@@ -66,26 +66,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const initAuth = async () => {
+      const autoLoginEnabled = import.meta.env.VITE_DISABLE_AUTO_LOGIN !== 'true';
+      const hasExplicitLogout = sessionStorage.getItem('finwise_explicit_logout');
       const storedToken = localStorage.getItem('finwise_token');
+
+      let authenticated = false;
       if (storedToken) {
         try {
           const freshUser = await getCurrentUser();
           setUser(freshUser);
           localStorage.setItem('finwise_user', JSON.stringify(freshUser));
+          authenticated = true;
         } catch (err) {
-          console.warn('Session expired or invalid token:', err);
-          logout();
+          console.warn('Session expired or invalid token; refreshing session:', err);
+          setToken(null);
+          setUser(null);
+          localStorage.removeItem('finwise_token');
+          localStorage.removeItem('finwise_user');
         }
-      } else {
-        // Automatic personal sign-in if enabled and not explicitly logged out
-        const autoLoginEnabled = import.meta.env.VITE_DISABLE_AUTO_LOGIN !== 'true';
-        const hasExplicitLogout = sessionStorage.getItem('finwise_explicit_logout');
-        if (autoLoginEnabled && !hasExplicitLogout) {
-          try {
-            await enterDirectly();
-          } catch (autoErr) {
-            console.warn('Auto sign-in fallback notice:', autoErr);
-          }
+      }
+
+      if (!authenticated && autoLoginEnabled && !hasExplicitLogout) {
+        try {
+          await enterDirectly();
+        } catch (autoErr) {
+          console.warn('Auto sign-in fallback notice:', autoErr);
         }
       }
       setIsLoading(false);

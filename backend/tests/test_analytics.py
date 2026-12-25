@@ -39,7 +39,9 @@ def test_analytics_endpoints(client):
     assert len(trend_data) == 6
 
 
-def test_live_alerts_thresholds_and_anomalies(client, auth_headers):
+def test_live_alerts_thresholds_and_anomalies(client, auth_headers, monkeypatch):
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "fallback")
     today = date.today()
     # 100%+ exceeded budget (`Shopping`: 12000 spent / 8000 limit)
     client.post(

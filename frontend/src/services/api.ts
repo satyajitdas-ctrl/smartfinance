@@ -100,7 +100,8 @@ apiClient.interceptors.response.use(
       clearApiCache();
       localStorage.removeItem('finwise_token');
       localStorage.removeItem('finwise_user');
-      if (window.location.pathname !== '/login') {
+      const reqUrl = String(error.config?.url || '');
+      if (!reqUrl.includes('/auth/me') && window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
     }
